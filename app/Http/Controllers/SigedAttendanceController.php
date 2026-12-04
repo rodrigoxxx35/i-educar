@@ -22,7 +22,7 @@ class SigedAttendanceController extends Controller
 {
     private const PROCESS = 642;
 
-    private function assignedOnly(User $user): bool
+    protected function assignedOnly(User $user): bool
     {
         // Acesso escolar restrito aos vínculos explícitos turma/componente.
         // Para gestores institucionais, mantém a restrição se forem apenas professores.
@@ -30,7 +30,7 @@ class SigedAttendanceController extends Controller
             \Portabilis_Business_Professor::isOnlyProfessor((int) $user->ref_cod_instituicao, (int) $user->getKey()));
     }
 
-    private function classes(User $user, string $date)
+    protected function classes(User $user, string $date)
     {
         $year = (int) substr($date, 0, 4);
         $query = LegacySchoolClass::query()->active()->visible()->whereYearEq($year)
@@ -57,7 +57,7 @@ class SigedAttendanceController extends Controller
             ->where(fn ($q) => $q->whereNull('data_fim')->orWhereDate('data_fim', '>=', $date));
     }
 
-    private function disciplines(User $user, LegacySchoolClass $class, string $date)
+    protected function disciplines(User $user, LegacySchoolClass $class, string $date)
     {
         // Usa os componentes válidos para a turma; não concede acesso aos demais.
         $disciplines = $class->getDisciplines()->filter()->reject(fn ($d) => (int) $d->getKey() === (int) $class->ref_cod_disciplina_dispensada)->unique(fn ($d) => $d->getKey());
@@ -69,13 +69,13 @@ class SigedAttendanceController extends Controller
         return $disciplines->sortBy('nome')->values();
     }
 
-    private function stageForDate(LegacySchoolClass $class, string $date)
+    protected function stageForDate(LegacySchoolClass $class, string $date)
     {
         return $class->stages()->whereDate('data_inicio', '<=', $date)
             ->whereDate('data_fim', '>=', $date)->orderBy('sequencial')->first();
     }
 
-    private function roster(LegacySchoolClass $class, string $date, int $discipline)
+    protected function roster(LegacySchoolClass $class, string $date, int $discipline)
     {
         $stage = $this->stageForDate($class, $date);
         if (!$stage) {
@@ -103,7 +103,7 @@ class SigedAttendanceController extends Controller
      * Consolidação para conferência, não importação cega: os lançamentos antigos
      * podem já incluir as mesmas aulas. Frequência geral não é soma de disciplinas.
      */
-    private function reconciliation(LegacySchoolClass $class, array $data, $roster): array
+    protected function reconciliation(LegacySchoolClass $class, array $data, $roster): array
     {
         $stage = $this->stageForDate($class, $data['date']);
         if (!$stage || $roster->isEmpty()) {

@@ -6,6 +6,8 @@ on:
       - 'app/**'
       - 'database/migrations/**'
       - 'public/js/siged-attendance.js'
+      - 'public/js/siged-pedagogy.js'
+      - 'public/css/siged.css'
       - 'public/js/siged-diario.js'
       - 'public/vendor/legacy/Avaliacao/**'
       - 'resources/views/layout/**'
@@ -69,4 +71,4 @@ jobs:
           php artisan migrate --force
           php artisan legacy:create:tests
       - name: Verify SIGED routes, authentication and permissions
-        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Feature/Http/Controllers/SigedAttendanceTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php
+        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Feature/Http/Controllers/SigedAttendanceTest.php tests/Feature/Http/Controllers/SigedPedagogyTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php

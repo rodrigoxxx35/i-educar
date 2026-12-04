@@ -24,6 +24,11 @@ Route::get('/siged/escolas/{school}', [\App\Http\Controllers\SigedSchoolControll
 Route::get('/siged/frequencia', [\App\Http\Controllers\SigedAttendanceController::class, 'index'])->name('siged.attendance');
 Route::post('/siged/frequencia', [\App\Http\Controllers\SigedAttendanceController::class, 'store'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.attendance.store');
 
+Route::get('/siged/avaliacoes', [\App\Http\Controllers\SigedPedagogyController::class, 'workspace'])->name('siged.evaluations');
+Route::get('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyController::class, 'workspace'])->name('siged.planning');
+Route::get('/siged/acompanhamento', [\App\Http\Controllers\SigedPedagogyController::class, 'workspace'])->name('siged.report');
+Route::post('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyController::class, 'savePlan'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.planning.store');
+
 Route::get('/config', [WebController::class, 'config']);
 Route::get('/user', [WebController::class, 'user']);
 Route::get('/institution', [WebController::class, 'institution']);
