@@ -31,6 +31,7 @@ COPY --from=assets /app/public/build ./public/build
 RUN rm -f /etc/nginx/http.d/default.conf \
     && mkdir -p /etc/nginx/snippets \
     && cp docker/nginx/snippets/snippets.conf /etc/nginx/snippets/ \
+    && sed -i '/^[[:space:]]*client_max_body_size[[:space:]]/d' /etc/nginx/nginx.conf \
     && cp docker/nginx/conf.d/nginx.conf /etc/nginx/http.d/ieducar-settings.conf \
     && cp docker/nginx/conf.d/default.conf /etc/nginx/http.d/ieducar.conf \
     && sed 's/fpm:9000/127.0.0.1:9000/' docker/nginx/conf.d/upstream.conf > /etc/nginx/http.d/upstream.conf
