@@ -32,7 +32,7 @@ class SigedAttendanceController extends Controller
     {
         $year = (int) substr($date, 0, 4);
         $query = LegacySchoolClass::query()->active()->visible()->whereYearEq($year)
-            ->where('multiseriada', false)->whereHas('school', fn ($q) => $q->where('ativo', 1));
+            ->where('multiseriada', 0)->whereHas('school', fn ($q) => $q->where('ativo', 1));
         if (!$user->isAdmin()) {
             if ($user->isInstitutional() && (int) $user->ref_cod_instituicao > 0) {
                 $query->whereHas('school', fn ($q) => $q->where('ref_cod_instituicao', $user->ref_cod_instituicao));
