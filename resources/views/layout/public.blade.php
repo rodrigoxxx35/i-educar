@@ -62,6 +62,7 @@
         <p class="error" role="alert">{{ $errors->first() }}</p>
     @endif
 
+    @if(getenv('SIGED_DEMO_DATA')==='1')<p style="color:#744700;font-weight:bold">AMBIENTE DE DEMONSTRAÇÃO — dados fictícios</p>@endif
     <div id="login-form" class="box shadow">
         @yield('content')
     </div>
