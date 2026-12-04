@@ -29,6 +29,10 @@ Route::get('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyController
 Route::get('/siged/acompanhamento', [\App\Http\Controllers\SigedPedagogyController::class, 'workspace'])->name('siged.report');
 Route::post('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyController::class, 'savePlan'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.planning.store');
 
+Route::get('/siged/documentos', [\App\Http\Controllers\SigedOfficeController::class, 'index'])->name('siged.office');
+Route::get('/siged/relatorios', [\App\Http\Controllers\SigedOfficeController::class, 'reports'])->name('siged.office.reports');
+Route::get('/siged/educacenso', [\App\Http\Controllers\SigedOfficeController::class, 'census'])->name('siged.office.census');
+
 Route::get('/config', [WebController::class, 'config']);
 Route::get('/user', [WebController::class, 'user']);
 Route::get('/institution', [WebController::class, 'institution']);

@@ -10,6 +10,9 @@
         <a class="siged-nav-home" href="{{ route('siged.planning') }}">Planejamento pedagógico</a>
         <a class="siged-nav-home" href="{{ route('siged.report') }}">Acompanhamento individual</a>
     @endif
+    @if(auth()->user() && (auth()->user()->can('view', 578) || auth()->user()->can('view', 642) || auth()->user()->can('view', 999613) || auth()->user()->can('view', 847) || \App\Http\Controllers\SigedOfficeController::canReports(auth()->user())))
+        <a class="siged-nav-home" href="{{ route('siged.office') }}"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Documentos e relatórios</a>
+    @endif
     <label class="siged-nav-search-label">Localizar funcionalidade<input class="siged-nav-search" type="search" placeholder="Buscar no menu..." autocomplete="off"></label>
     <div class="siged-nav-tree">
         @include('siged.navigation-items', ['items' => $items, 'menuLevel' => 0])

@@ -1,0 +1,57 @@
+<?php
+
+use Database\Factories\LegacyGeneralConfigurationFactory;
+use Database\Factories\LegacyUserFactory;
+use Database\Factories\LegacySchoolFactory;
+use Database\Factories\LegacyRegistrationFactory;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Tests\TestCase;
+
+uses(TestCase::class, DatabaseTransactions::class);
+
+test('central administrativa exige autenticação',function(){
+    foreach (['documentos','relatorios','educacenso'] as $page) $this->get('/siged/'.$page)->assertRedirect();
+});
+
+test('usuário sem permissão não acessa central, relatório ou censo',function(){
+    $user=LegacyUserFactory::new()->school()->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $this->actingAs($user);
+    foreach (['documentos','relatorios','educacenso'] as $page) $this->get('/siged/'.$page)->assertForbidden();
+});
+
+test('relatório agregado e CSV respeitam escola e permissões de origem',function(){
+    $allowed=LegacySchoolFactory::new()->withName('SIGED Unidade Autorizada')->create();
+    $denied=LegacySchoolFactory::new()->withName('SIGED Unidade Restrita')->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($allowed)->withAccess(561)->withAccess(578)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $year=now('America/Bahia')->year;
+    LegacyRegistrationFactory::new()->create(['ref_ref_cod_escola'=>$allowed->getKey(),'ano'=>$year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>3]);
+    LegacyRegistrationFactory::new()->create(['ref_ref_cod_escola'=>$denied->getKey(),'ano'=>$year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>3]);
+    $this->actingAs($user)->get('/siged/documentos')->assertOk();
+    $this->get('/siged/relatorios?year='.$year)->assertOk()
+        ->assertViewHas('rows',fn ($rows)=>$rows->count()===1 && $rows[0]['registrations']===1 && $rows[0]['ongoing']===1 && !isset($rows[0]['classes']));
+    $csv=$this->get('/siged/relatorios?year='.$year.'&format=csv')->assertOk()->assertDownload('siged-relatorio-'.$year.'.csv');
+    expect($csv->streamedContent())->toContain('SIGED Unidade Autorizada')->not->toContain('SIGED Unidade Restrita');
+    $this->get('/siged/relatorios?school='.$denied->getKey())->assertNotFound();
+    $this->get('/siged/relatorios?school='.$denied->getKey().'&format=csv')->assertNotFound();
+});
+
+test('censo impede consultar escola fora do vínculo inclusive na rota nativa',function(){
+    $allowed=LegacySchoolFactory::new()->create();
+    $denied=LegacySchoolFactory::new()->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($allowed)->withAccess(847,modify:false,remove:false)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $year=now('America/Bahia')->year;
+    $this->actingAs($user)->get('/siged/educacenso')->assertOk()->assertViewHas('schools',fn ($schools)=>$schools->modelKeys()===[$allowed->getKey()]);
+    $this->get('/siged/educacenso?year='.$year.'&school='.$denied->getKey())->assertNotFound();
+    $this->get('/educacenso/consulta?year='.$year.'&record=20&ref_cod_escola='.$denied->getKey())->assertNotFound();
+});
+
+test('admin consulta os quatro registros nativos no painel de conferência',function(){
+    $school=LegacySchoolFactory::new()->create();
+    $user=LegacyUserFactory::new()->admin()->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $this->actingAs($user)->get('/siged/educacenso?school='.$school->getKey().'&year='.now('America/Bahia')->year)
+        ->assertOk()->assertViewHas('records',fn ($rows)=>count($rows)===4 && array_column($rows,0)===['20','40','50','60']);
+});

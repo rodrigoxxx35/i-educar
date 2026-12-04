@@ -48,6 +48,13 @@ class EducacensoController extends Controller
             return $this->view($institution);
         }
 
+        $request->validate(['record'=>'required|in:20,40,50,60','ref_cod_escola'=>'required|integer|min:1|max:2147483647','year'=>'required|integer|min:2000|max:2100']);
+        // SIGED: a autorização do processo não substitui o escopo escolar.
+        $selectedSchool = app(\App\Services\SigedSchoolScope::class)->query($request->user())
+            ->with('institution')->whereKey((int) $school)->firstOrFail();
+        $institution = $selectedSchool->institution;
+        abort_unless($institution,404);
+
         $records = [];
 
         if ($record == '20') {

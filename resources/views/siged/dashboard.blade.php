@@ -42,6 +42,9 @@
                 @if($user->can('view', 642))
                     <section class="siged-panel"><h2>Gestão pedagógica</h2><div class="siged-quick-actions"><a class="siged-primary-action" href="{{ route('siged.attendance') }}">Abrir frequência diária</a><a class="siged-primary-action" href="{{ route('siged.evaluations') }}">Avaliações e médias</a><a class="siged-primary-action" href="{{ route('siged.planning') }}">Planejamento</a><a class="siged-primary-action" href="{{ route('siged.report') }}">Acompanhamento individual</a></div></section>
                 @endif
+                @if(auth()->user() && (auth()->user()->can('view', 578) || auth()->user()->can('view', 642) || auth()->user()->can('view', 999613) || auth()->user()->can('view', 847) || \App\Http\Controllers\SigedOfficeController::canReports(auth()->user())))
+                    <section class="siged-panel"><h2>Secretaria escolar</h2><div class="siged-quick-actions"><a class="siged-primary-action" href="{{ route('siged.office') }}">Documentos e relatórios</a>@if(\App\Http\Controllers\SigedOfficeController::canReports($user))<a class="siged-primary-action" href="{{ route('siged.office.reports') }}">Relatório por escola</a>@endif @if(!$user->isLibrary() && $user->can('view',847))<a class="siged-primary-action" href="{{ route('siged.office.census') }}">Educacenso</a>@endif</div></section>
+                @endif
                 <section class="siged-panel"><h2>Áreas de trabalho</h2><p>Entre diretamente nas funcionalidades liberadas para seu perfil.</p>
                     <div class="siged-shortcuts">
                         @forelse($shortcuts as $item)

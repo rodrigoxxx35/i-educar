@@ -72,4 +72,4 @@ jobs:
           php artisan migrate --force
           php artisan legacy:create:tests
       - name: Verify SIGED routes, authentication and permissions
-        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Feature/Http/Controllers/SigedAttendanceTest.php tests/Feature/Http/Controllers/SigedPedagogyTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php
+        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Feature/Http/Controllers/SigedAttendanceTest.php tests/Feature/Http/Controllers/SigedPedagogyTest.php tests/Feature/Http/Controllers/SigedOfficeTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php
