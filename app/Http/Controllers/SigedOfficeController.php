@@ -49,6 +49,11 @@ class SigedOfficeController extends Controller
         $items = [];
         if (SigedDocumentController::allowed($user)) {
             $items[] = ['url'=>route('siged.documents.enrollment'),'title'=>'Declaração de matrícula','description'=>'Minuta A4 para conferência, impressão e assinatura.'];
+            foreach (['escolaridade'=>'Declaração de escolaridade','transferencia'=>'Declaração de situação de transferência','historico'=>'Extrato do histórico escolar'] as $type=>$title) {
+                if ($type==='historico' && !$user->can('view',999613)) continue;
+                $items[]=['url'=>route('siged.certificates.index',['type'=>$type]),'title'=>$title,'description'=>'Conferência, impressão e protocolo interno.'];
+            }
+            $items[]=['url'=>route('siged.certificates.lookup'),'title'=>'Conferir protocolo','description'=>'Consultar ou cancelar registro documental autorizado.'];
         }
         foreach ([
             ['/intranet/educar_aluno_lst.php','Ficha e documentação do estudante','Localizar o cadastro e conferir seus documentos.',578],
@@ -174,7 +179,7 @@ class SigedOfficeController extends Controller
         $data = $request->validate(['year'=>'nullable|integer|min:2000|max:2100','school'=>'nullable|integer|min:1|max:2147483647']);
         $year = (int) ($data['year'] ?? now('America/Bahia')->year);
         $schools = $this->scope->query($user)->with('person','organization')->orderBy('cod_escola')->get();
-        $school = null; $records = []; $checks = [];
+        $school = null; $records = []; $checks = []; $audit = [];
         if (!empty($data['school'])) {
             $school = $this->scope->query($user)->with('person','organization','inep','institution')->whereKey($data['school'])->firstOrFail();
             $id = $school->getKey();
@@ -185,6 +190,11 @@ class SigedOfficeController extends Controller
                 ['Data de referência cadastrada para o ano',$cutoff && (int)$cutoff->format('Y')===$year,'Data cadastrada: '.($cutoff?->format('d/m/Y') ?? 'não definida').'. Conferir com o calendário oficial do INEP.'],
                 ['Ano letivo cadastrado',$school->academicYears()->where('ano',$year)->where('ativo',1)->exists(),'Conferir o calendário da escola.'],
             ];
+            $classIds=$repository->getBuilderForRecord20($year,$id)->select('codTurma');
+            foreach (['Docentes'=> $repository->getBuilderForRecord50($year,$id),'Alunos / vínculos'=>$repository->getBuilderForRecord60($year,$id)] as $label=>$builder) {
+                $missing=(clone $builder)->where(fn($q)=>$q->whereNull('codigoTurma')->orWhereNotIn('codigoTurma',clone $classIds))->count();
+                $audit[]=[$label.' sem turma correspondente no registro 20',$missing];
+            }
             $records = [
                 ['20','Turmas',$repository->getBuilderForRecord20($year,$id)->count(),'Consulta por ano'],
                 ['40','Gestores',$repository->getBuilderForRecord40($id)->count(),'Consulta nativa sem filtro de ano'],
@@ -195,6 +205,6 @@ class SigedOfficeController extends Controller
         $menu = Menu::user($user);
         $available = $this->authorizedLinks($user,$menu);
         $canExport = isset($available['/intranet/educar_exportacao_educacenso.php']) && $user->can('modify',846);
-        return response()->view('siged.office-census',compact('user','menu','year','schools','school','records','checks','canExport'))->header('Cache-Control','private, no-store');
+        return response()->view('siged.office-census',compact('user','menu','year','schools','school','records','checks','canExport','audit'))->header('Cache-Control','private, no-store');
     }
 }
