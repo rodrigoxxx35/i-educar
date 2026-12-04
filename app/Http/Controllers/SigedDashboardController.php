@@ -23,7 +23,7 @@ class SigedDashboardController extends Controller
                     continue;
                 }
                 $link = $node->link;
-                if (is_string($link) && preg_match('~^/(?!/)[^\\\\\\x00-\\x20]*$~D', $link)) {
+                if (is_string($link) && str_starts_with($link, '/') && !str_starts_with($link, '//') && !str_contains($link, chr(92)) && !preg_match('/[\x00-\x20]/', $link)) {
                     $available->put($link, $node);
                 }
                 $walk($node->children);

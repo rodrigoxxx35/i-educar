@@ -1,7 +1,7 @@
 @foreach($items as $node)
     @if($node->active && $node->hasLink())
         @php
-            $safeLink = is_string($node->link) && preg_match('~^/(?!/)[^\\\\\\x00-\\x20]*$~D', $node->link);
+            $safeLink = is_string($node->link) && str_starts_with($node->link, '/') && !str_starts_with($node->link, '//') && !str_contains($node->link, chr(92)) && !preg_match('/[\x00-\x20]/', $node->link);
             $nodePath = $safeLink ? parse_url($node->link, PHP_URL_PATH) : null;
             $isCurrent = $nodePath && $nodePath === request()->getPathInfo();
         @endphp
