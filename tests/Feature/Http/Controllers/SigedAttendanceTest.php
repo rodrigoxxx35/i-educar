@@ -6,7 +6,7 @@ use Database\Factories\LegacySchoolFactory;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
-uses(TestCase::class, DatabaseTransactions::class);
+uses(TestCase::class, DatabaseTransactions::class, \Tests\Api\DiarioApiFakeDataTestTrait::class);
 
 test('chamada exige autenticação', function () {
     $this->get('/siged/frequencia')->assertRedirect();
@@ -32,4 +32,33 @@ test('permissão apenas de consulta não permite gravar chamada', function () {
     $user = LegacyUserFactory::new()->school()->withAccess(642, modify: false, remove: false)->create();
     LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao' => $user->ref_cod_instituicao, 'active_on_ieducar' => true]);
     $this->actingAs($user)->post('/siged/frequencia', [])->assertForbidden();
+});
+
+
+test('registra uma chamada completa e impede envio duplicado ou fora da lista', function () {
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-04 12:00:00', 'America/Bahia'));
+    $user = LegacyUserFactory::new()->admin()->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao' => $user->ref_cod_instituicao, 'active_on_ieducar' => true]);
+    $this->actingAs($user);
+    $entry = $this->getPromotionFromAverageAndAttendanceWithoutRetake();
+    $class = $entry->schoolClass;
+    $entry->update(['ativo'=>1, 'data_enturmacao'=>'2026-12-04']);
+    $entry->registration->update(['ativo'=>1, 'dependencia'=>false, 'aprovado'=>3, 'data_matricula'=>'2026-12-04']);
+    $this->createStages($class->school, 1);
+    $this->createDisciplines($class, 1);
+    $data = ['class_id'=>$class->getKey(), 'discipline_id'=>$class->disciplines()->first()->getKey(), 'date'=>'2026-12-04','lesson'=>1];
+    $page = $this->get('/siged/frequencia?' . http_build_query($data))->assertOk()->assertViewHas('canWrite', true);
+    $revision = $page->viewData('revision');
+    $payload = $data + ['revision'=>$revision, 'attendance'=>[$entry->getKey()=>'present']];
+    $this->post('/siged/frequencia', $payload)->assertRedirect();
+    $this->assertDatabaseHas('siged_daily_attendance', ['enrollment_id'=>$entry->getKey(),'status'=>'present']);
+    $this->post('/siged/frequencia', $payload)->assertSessionHasErrors('attendance');
+    $this->assertDatabaseCount('siged_daily_attendance', 1);
+    $page = $this->get('/siged/frequencia?' . http_build_query($data))->assertOk();
+    $this->post('/siged/frequencia', $data + ['revision'=>$page->viewData('revision'),'attendance'=>[2147483647=>'absent']])->assertSessionHasErrors('attendance');
+    $this->assertDatabaseHas('siged_daily_attendance', ['enrollment_id'=>$entry->getKey(),'status'=>'present']);
+    $this->post('/siged/frequencia', $data + ['revision'=>$page->viewData('revision'),'attendance'=>[$entry->getKey()=>'absent']])->assertRedirect();
+    $this->assertDatabaseHas('siged_daily_attendance', ['enrollment_id'=>$entry->getKey(),'status'=>'absent']);
+    $this->assertDatabaseCount('siged_daily_attendance', 1);
+    $this->travelBack();
 });
