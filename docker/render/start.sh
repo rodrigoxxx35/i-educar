@@ -31,7 +31,6 @@ unset SIGED_ADMIN_RESET_PASSWORD
 unset PGPASSWORD
 if [ "${SIGED_DEMO_DATA:-0}" = "1" ]; then
     php artisan siged:demo-bonito --confirm-demo
-    php artisan cache:clear
 fi
 php artisan storage:link --force
 chown -R www-data:www-data storage bootstrap/cache
