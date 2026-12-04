@@ -79,7 +79,7 @@ class SigedDemoBonito extends Command
                 $teaching=$this->id('pmieducar.tipo_ensino','cod_tipo_ensino',['nm_tipo'=>$name,'ativo'=>1]);
                 $course=$this->insert('pmieducar.curso','cod_curso',$common+['ref_cod_tipo_regime'=>$regime,'ref_cod_nivel_ensino'=>$level,'ref_cod_tipo_ensino'=>$teaching,
                     'nm_curso'=>$name.' (DEMO)','descricao'=>'Curso simulado','sgl_curso'=>$abbr.'D','qtd_etapas'=>$type==='fundamental'?9:2,'carga_horaria'=>800,
-                    'ref_cod_instituicao'=>$inst,'hora_falta'=>0.75,'modalidade_curso'=>$type==='eja'?2:1]);
+                    'ref_cod_instituicao'=>$inst,'hora_falta'=>0.75,'modalidade_curso'=>$type==='eja'?\iEducar\Modules\Educacenso\Model\ModalidadeCurso::EJA:\iEducar\Modules\Educacenso\Model\ModalidadeCurso::ENSINO_REGULAR]);
                 $grades=$type==='fundamental'?[1,2,3,4,5,6,7,8,9]:($type==='infantil'?[1,2]:[1,2]);
                 $area=$this->insert('modules.area_conhecimento','id',['instituicao_id'=>$inst,'nome'=>$name.' (DEMO)']);
                 $subjects=$type==='infantil'?['Experiências e aprendizagem'=>'EXP']:['Língua Portuguesa'=>'POR','Matemática'=>'MAT','Ciências'=>'CIE','História'=>'HIS','Geografia'=>'GEO','Arte'=>'ART','Educação Física'=>'EDF'];
