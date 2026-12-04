@@ -145,7 +145,7 @@ class SigedAttendanceController extends Controller
     private function revision($roster, $records): string
     {
         return hash('sha256', json_encode([
-            $roster->modelKeys(),
+            $roster->pluck('id')->all(),
             $records->sortBy('enrollment_id')->map(fn ($r) => [$r->enrollment_id, $r->status, $r->updated_at])->values()->all(),
         ], JSON_THROW_ON_ERROR));
     }
@@ -155,6 +155,7 @@ class SigedAttendanceController extends Controller
         $user = $request->user();
         abort_unless(Gate::forUser($user)->allows('view', self::PROCESS), 403);
         $data = $this->data($request);
+        $today = now('America/Bahia')->toDateString();
         $classes = $this->classes($user, $data['date'])->with('school.person', 'school.organization')->orderByName()->get();
         $class = null;
         $disciplines = collect();
