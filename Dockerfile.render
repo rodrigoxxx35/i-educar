@@ -35,5 +35,6 @@ RUN rm -f /etc/nginx/http.d/default.conf \
     && cp docker/nginx/conf.d/nginx.conf /etc/nginx/http.d/ieducar-settings.conf \
     && cp docker/nginx/conf.d/default.conf /etc/nginx/http.d/ieducar.conf \
     && sed 's/fpm:9000/127.0.0.1:9000/' docker/nginx/conf.d/upstream.conf > /etc/nginx/http.d/upstream.conf
+RUN nginx -t
 EXPOSE 10000
 CMD ["sh", "docker/render/start.sh"]
