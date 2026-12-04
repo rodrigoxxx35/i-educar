@@ -4,7 +4,7 @@ set -eu
 : "${SIGED_ADMIN_PASSWORD:?Configure a senha administrativa}"
 : "${DB_URL:?Configure o PostgreSQL}"
 : "${REDIS_URL:?Configure o cache}"
-export APP_KEY="base64:${SIGED_APP_SECRET}"
+export APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("SIGED_APP_SECRET"), true));')"
 export APP_URL="${RENDER_EXTERNAL_URL:-https://localhost}"
 export ASSETS_SECURE=true
 export APP_DEBUG=false
@@ -28,5 +28,6 @@ unset PGPASSWORD
 php artisan storage:link --force
 chown -R www-data:www-data storage bootstrap/cache
 sed -i "s/listen 80 default_server;/listen ${PORT:-10000} default_server;/" /etc/nginx/http.d/ieducar.conf
+printf '[www]\nclear_env = no\n' > /usr/local/etc/php-fpm.d/zz-render-env.conf
 php-fpm -D
 exec nginx -g 'daemon off;'
