@@ -84,9 +84,14 @@ jobs:
 
       - name: Verify actual demonstration load and idempotence
         run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE siged_demo_test;'
+          php artisan migrate --force
           php artisan db:seed --force
           php artisan siged:demo-bonito --confirm-demo
           php artisan siged:demo-bonito --confirm-demo
-          psql -h localhost -U postgres -d testing -v ON_ERROR_STOP=1 -c "SELECT summary FROM public.siged_demo_loads;"
+          psql -h localhost -U postgres -d siged_demo_test -v ON_ERROR_STOP=1 -c "SELECT summary FROM public.siged_demo_loads;"
+          test "$(psql -h localhost -U postgres -d siged_demo_test -At -c 'SELECT count(*) FROM pmieducar.matricula;')" = 460
         env:
           PGPASSWORD: postgres
+          DB_DATABASE: siged_demo_test
+          LEGACY_SEED_DATA: 'true'
