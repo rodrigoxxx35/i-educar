@@ -28,7 +28,7 @@
 @if($class && !empty($data['discipline_id']))
 <section class="siged-panel">
 <h2>{{ $class->nm_turma }} · Aula {{ $data['lesson'] }}</h2>
-<p>{{ CarbonCarbon::parse($data['date'])->format('d/m/Y') }} · {{ $roster->count() }} estudantes elegíveis</p>
+<p>{{ implode('/', array_reverse(explode('-', $data['date']))) }} · {{ $roster->count() }} estudantes elegíveis</p>
 @if(!$canWrite)<p class="siged-attendance-error" role="status">Somente consulta: verifique as permissões, o calendário e o período de lançamento.</p>@endif
 @if($roster->isNotEmpty())
 <form method="post" action="{{ route('siged.attendance.store') }}" id="siged-attendance-form">
