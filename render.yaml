@@ -1,8 +1,21 @@
 # Demonstração gratuita. Os datastores já existem no workspace.
+databases:
+  - name: siged-bonito-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: "18"
+    ipAllowList: []
 services:
+  - type: keyvalue
+    name: siged-bonito-cache
+    plan: free
+    region: virginia
+    ipAllowList: []
+    maxmemoryPolicy: allkeys_lru
   - type: web
     name: siged-bonito
     runtime: docker
+    autoDeployTrigger: commit
     plan: free
     region: virginia
     branch: siged-bonito
