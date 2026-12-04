@@ -109,3 +109,43 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--
 .siged-plan-form small a{color:#176e60}.siged-plan-form #siged-bncc-add{margin:6px 8px 6px 0}.siged-attendance-reconcile .siged-school-btn{white-space:normal;min-width:110px}
 
 .siged-check-list{display:grid;gap:10px}.siged-check-list article{display:grid;grid-template-columns:1fr auto;gap:6px 14px;border:1px solid #dbe5e8;padding:12px;border-radius:8px}.siged-check-list small{grid-column:1/-1;color:#536e75}.siged-check-list article span{font-weight:700}
+
+/* Identidade única: painel e páginas nativas, com estrutura legada preservada. */
+.siged-dash-sidebar{background:#183d46!important;color:#dcebed;width:265px;box-sizing:border-box;scrollbar-width:thin}
+.siged-dash-sidebar a,.siged-dash-sidebar summary{font-family:system-ui,sans-serif;text-decoration:none!important;line-height:1.45}
+.siged-dash-sidebar .siged-nav-group{margin:3px 0}
+.siged-dash-sidebar .siged-nav-group>summary{font-size:13px;font-weight:650;min-height:43px}
+.siged-dash-sidebar .siged-nav-group>summary>i:first-child{width:18px;text-align:center;color:#a6d4ca}
+.siged-dash-sidebar .siged-nav-link{min-height:34px;padding:7px 9px;font-size:12px}
+.siged-dash-sidebar .siged-nav-children{margin:0 0 6px 15px;padding-left:6px}
+.siged-dash-sidebar .siged-nav-advanced{border-top:1px solid #42696f;margin-top:14px;padding-top:8px}
+.siged-dash-sidebar [aria-current=page]{border-left:3px solid #81d3bb;background:#2c6265!important;color:white!important}
+.siged-dash-sidebar .siged-nav-search-label{color:#dcebed;line-height:1.45}
+.siged-dash-header{box-sizing:border-box;color:#213b45;font:14px/1.4 system-ui,sans-serif}
+.siged-header-institution{min-width:0;flex:1}
+.siged-account{position:relative;flex-shrink:0;color:#193b46}
+.siged-account summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;padding:6px;border-radius:7px}
+.siged-account summary::-webkit-details-marker{display:none}
+.siged-account summary>i:first-child{font-size:26px;color:#176e60}
+.siged-account summary strong{font-size:13px}.siged-account-links{position:absolute;right:0;top:100%;min-width:170px;padding:5px;background:white;border:1px solid #dbe5e8;border-radius:9px;box-shadow:0 8px 22px #183d4522;z-index:1600}
+.siged-account-links a{display:block;padding:10px 12px;color:#193b46!important;text-decoration:none!important;border-radius:5px}
+.siged-account-links a:hover{background:#e3f0eb}
+.siged-legacy{margin:0;background:#f3f6f8;font-family:system-ui,sans-serif}
+.siged-legacy #tablenum1,.siged-legacy #tablenum1>.tabelanum2,.siged-legacy .tabelanum2{width:100%;border-spacing:0}
+.siged-legacy #menu_lateral{width:265px!important;min-width:265px!important;max-width:265px;background:#183d46!important;padding:0!important;vertical-align:top}
+.siged-legacy #menu_lateral .siged-dash-sidebar{position:sticky;top:0;height:100vh;max-height:100vh}
+.siged-legacy #topo,.siged-legacy #topo>td{background:#fff!important;padding:0!important;height:auto!important}
+.siged-legacy #corpo{background:#f3f6f8!important;padding:0!important;vertical-align:top}
+.siged-legacy-content{box-sizing:border-box;padding:22px 24px;min-height:calc(100vh - 120px);min-width:0;overflow-x:auto}
+.siged-legacy .rodape,.siged-legacy .rodape td{background:#f3f6f8!important;color:#647981!important;padding:10px}
+.siged-legacy .rodape a{color:#176e60!important}
+.siged-legacy #corpo .tablecadastro,.siged-legacy #corpo .tablelistagem,.siged-legacy #corpo .tableDetalhe{background:#fff;border-color:#dbe5e8}
+.siged-legacy #corpo input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.siged-legacy #corpo select,.siged-legacy #corpo textarea{border-color:#bfcfd2;border-radius:5px}
+@media(max-width:800px){
+.siged-legacy #menu_lateral{width:0!important;min-width:0!important;max-width:0!important}
+.siged-legacy #menu_lateral .siged-dash-sidebar{position:fixed;inset:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(285px,85vw);z-index:1500}
+.siged-legacy-content{padding:12px 10px}
+.siged-account summary span{display:none}
+.siged-header-institution strong{font-size:12px}
+}
+@media print{.siged-legacy #menu_lateral,.siged-dash-sidebar,.siged-dash-header,.siged-legacy .rodape{display:none!important}.siged-legacy-content{padding:0;overflow:visible}}
