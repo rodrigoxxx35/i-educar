@@ -30,6 +30,8 @@ Route::get('/siged/acompanhamento', [\App\Http\Controllers\SigedPedagogyControll
 Route::post('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyController::class, 'savePlan'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.planning.store');
 
 Route::get('/siged/documentos', [\App\Http\Controllers\SigedOfficeController::class, 'index'])->name('siged.office');
+Route::get('/siged/documentos/matricula', [\App\Http\Controllers\SigedDocumentController::class, 'index'])->name('siged.documents.enrollment');
+Route::get('/siged/documentos/matricula/{registration}', [\App\Http\Controllers\SigedDocumentController::class, 'show'])->whereNumber('registration')->name('siged.documents.enrollment.show');
 Route::get('/siged/relatorios', [\App\Http\Controllers\SigedOfficeController::class, 'reports'])->name('siged.office.reports');
 Route::get('/siged/educacenso', [\App\Http\Controllers\SigedOfficeController::class, 'census'])->name('siged.office.census');
 
