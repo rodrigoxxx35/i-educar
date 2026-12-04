@@ -24,6 +24,10 @@ if [ "$(psql -At -v ON_ERROR_STOP=1 -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME
     php artisan admin:password "$SIGED_ADMIN_PASSWORD"
     psql -v ON_ERROR_STOP=1 -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d "$DB_DATABASE" -c 'INSERT INTO public.siged_bootstrap VALUES (1);'
 fi
+if [ -n "${SIGED_ADMIN_RESET_PASSWORD:-}" ]; then
+    php artisan admin:password --siged-once
+fi
+unset SIGED_ADMIN_RESET_PASSWORD
 unset PGPASSWORD
 php artisan storage:link --force
 chown -R www-data:www-data storage bootstrap/cache
