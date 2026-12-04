@@ -76,3 +76,24 @@ test('relatório discrimina situações de matrícula sem dupla contagem e expor
     $csv=$this->get('/siged/relatorios?year='.$year.'&format=csv')->assertOk();
     expect($csv->streamedContent())->toContain('Transferidas')->toContain('Deixaram de frequentar')->toContain('Reprovadas');
 });
+
+test('minuta de matrícula exige autorização de edição e vínculo escolar e não inclui matrícula encerrada',function(){
+    $allowed=LegacySchoolFactory::new()->withName('SIGED Escola da Minuta')->create();
+    $denied=LegacySchoolFactory::new()->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($allowed)->withAccess(578)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $year=now('America/Bahia')->year;
+    $attrs=['ano'=>$year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>3,'dependencia'=>false];
+    $valid=LegacyRegistrationFactory::new()->create($attrs+['ref_ref_cod_escola'=>$allowed->getKey()]);
+    $outside=LegacyRegistrationFactory::new()->create($attrs+['ref_ref_cod_escola'=>$denied->getKey()]);
+    $closed=LegacyRegistrationFactory::new()->create(array_replace($attrs,['ref_ref_cod_escola'=>$allowed->getKey(),'aprovado'=>4]));
+    $old=LegacyRegistrationFactory::new()->create(array_replace($attrs,['ref_ref_cod_escola'=>$allowed->getKey(),'ano'=>$year-1]));
+    $url='/siged/documentos/matricula';
+    $this->get($url)->assertRedirect();
+    $this->actingAs($user)->get($url.'?school='.$allowed->getKey())->assertOk()->assertViewHas('rows',fn ($rows)=>$rows->total()===1);
+    $this->get($url.'/'.$valid->getKey())->assertOk()->assertSee('DECLARAÇÃO DE MATRÍCULA')->assertSee('MINUTA')->assertSee('SIGED Escola da Minuta');
+    foreach ([$outside,$closed,$old] as $record) $this->get($url.'/'.$record->getKey())->assertNotFound();
+    $this->get($url.'?school='.$denied->getKey())->assertNotFound();
+    $reader=LegacyUserFactory::new()->school()->withSchool($allowed)->withAccess(578,modify:false,remove:false)->create();
+    $this->actingAs($reader)->get($url.'/'.$valid->getKey())->assertForbidden();
+});
