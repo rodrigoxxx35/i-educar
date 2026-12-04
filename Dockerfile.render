@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --non-interactive
 COPY . .
-RUN node --check public/js/siged-navigation.js && yarn build
+RUN node --check public/js/siged-navigation.js && node --check public/js/siged-school.js && yarn build
 
 FROM composer:2.10 AS composer
 FROM php:8.5-fpm-alpine
