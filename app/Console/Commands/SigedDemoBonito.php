@@ -65,8 +65,12 @@ class SigedDemoBonito extends Command
             $module=$this->id('pmieducar.modulo','cod_modulo',['num_etapas'=>3,'ativo'=>1]);
             $period=DB::table('pmieducar.turma_turno')->where('nome','Matutino')->value('id')
                 ?? $this->insert('pmieducar.turma_turno','id',['nome'=>'Matutino','ativo'=>1]);
-            $civil=DB::table('cadastro.estado_civil')->where('descricao','Solteiro')->value('ideciv')
-                ?? $this->insert('cadastro.estado_civil','ideciv',['descricao'=>'Solteiro']);
+            $civil=DB::table('cadastro.estado_civil')->whereRaw('lower(descricao)=?', ['solteiro'])->value('ideciv');
+            if (!$civil) {
+                DB::statement('LOCK TABLE cadastro.estado_civil IN SHARE ROW EXCLUSIVE MODE');
+                $civil=(int)DB::table('cadastro.estado_civil')->max('ideciv')+1;
+                DB::table('cadastro.estado_civil')->insert(['ideciv'=>$civil,'descricao'=>'Solteiro']);
+            }
             $formula=LegacyAverageFormula::forceCreate(['instituicao_id'=>$inst,'nome'=>'DEMO - média aritmética','formula_media'=>'Se / Et'])->getKey();
             $round=LegacyRoundingTable::forceCreate(['instituicao_id'=>$inst,'nome'=>'DEMO - numérica','tipo_nota'=>\RegraAvaliacao_Model_Nota_TipoValor::NUMERICA])->getKey();
             $concept=LegacyRoundingTable::forceCreate(['instituicao_id'=>$inst,'nome'=>'DEMO - conceitual','tipo_nota'=>\RegraAvaliacao_Model_Nota_TipoValor::CONCEITUAL])->getKey();
