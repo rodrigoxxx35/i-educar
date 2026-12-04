@@ -47,6 +47,9 @@ class SigedOfficeController extends Controller
     {
         $available = $this->authorizedLinks($user, $menu);
         $items = [];
+        if (SigedDocumentController::allowed($user)) {
+            $items[] = ['url'=>route('siged.documents.enrollment'),'title'=>'Declaração de matrícula','description'=>'Minuta A4 para conferência, impressão e assinatura.'];
+        }
         foreach ([
             ['/intranet/educar_aluno_lst.php','Ficha e documentação do estudante','Localizar o cadastro e conferir seus documentos.',578],
             ['/module/HistoricoEscolar/processamento','Históricos escolares','Processamento e conferência no módulo nativo.',999613],
