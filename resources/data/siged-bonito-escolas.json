@@ -1,0 +1,160 @@
+{
+  "municipio": "Bonito",
+  "uf": "BA",
+  "ibge": 2904050,
+  "anoFonte": 2025,
+  "fonte": "https://escolaemdados.com.br/ba/bonito",
+  "fonteZona": "https://escolasbrasil.org/bahia/bonito",
+  "escolas": [
+    {
+      "inep": 29463920,
+      "nome": "Centro de Educação Infantil de Bonito",
+      "zona": 1,
+      "simulacao": "infantil"
+    },
+    {
+      "inep": 29472423,
+      "nome": "Centro de Educação Infantil de Catuaba",
+      "zona": 2,
+      "simulacao": "infantil"
+    },
+    {
+      "inep": 29360072,
+      "nome": "Centro de Educação Integral de Bonito",
+      "zona": 1,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29425131,
+      "nome": "Creche Municipal Nossa Senhora do Perpétuo Socorro",
+      "zona": 1,
+      "simulacao": "infantil"
+    },
+    {
+      "inep": 29214394,
+      "nome": "Educandário Herbert de Souza",
+      "zona": 1,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29384095,
+      "nome": "Educandário Ulisses Guimarães",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214289,
+      "nome": "Escola de 1º Grau Coronel Antônio de Souza Benta",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29424925,
+      "nome": "Escola Municipal 13 de Junho",
+      "zona": 1,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214556,
+      "nome": "Escola Municipal Ananias Domingos de Souza",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214300,
+      "nome": "Escola Municipal Antídio Alves Camacam",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214327,
+      "nome": "Escola Municipal Antônio José de Souza",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29464277,
+      "nome": "Escola Municipal Cecília Meireles",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214564,
+      "nome": "Escola Municipal Clodoaldo José de Souza",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214378,
+      "nome": "Escola Municipal Deocleciano José de Souza",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29412498,
+      "nome": "Escola Municipal do Núcleo Rural Diamante",
+      "zona": 2,
+      "simulacao": "infantil"
+    },
+    {
+      "inep": 29214572,
+      "nome": "Escola Municipal Domingos Barbosa",
+      "zona": 2,
+      "simulacao": "infantil"
+    },
+    {
+      "inep": 29214602,
+      "nome": "Escola Municipal João Ferreira de Souza",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214424,
+      "nome": "Escola Municipal João José de Novais",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214483,
+      "nome": "Escola Municipal João Ourives Baldoino de Almeida",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214629,
+      "nome": "Escola Municipal Manoel Egídio",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214467,
+      "nome": "Escola Municipal Manoel Messias",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214645,
+      "nome": "Escola Municipal Maria de Lourdes Conceição",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29214637,
+      "nome": "Escola Municipal Miguel José Miranda",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29403650,
+      "nome": "Escola Municipal Nova Esperança",
+      "zona": 2,
+      "simulacao": "fundamental"
+    },
+    {
+      "inep": 29481600,
+      "nome": "Escola Municipal Senador Antônio Carlos Magalhães",
+      "zona": 2,
+      "simulacao": "fundamental"
+    }
+  ]
+}
