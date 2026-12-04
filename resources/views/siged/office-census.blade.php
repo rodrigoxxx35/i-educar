@@ -10,6 +10,7 @@
 <section class="siged-panel"><h2>{{ $school->name }} · {{ $year }}</h2><div class="siged-check-list">
 @foreach($checks as [$title,$ok,$note])<article><strong>{{ $title }}</strong><span class="{{ $ok?'siged-attendance-success':'siged-attendance-error' }}">{{ $ok?'Identificado':'Conferir' }}</span><small>{{ $note }}</small></article>@endforeach
 </div></section>
+<section class="siged-panel"><h2>Conferência de vínculos</h2><p>Indícios para revisão, não validação oficial do INEP. Os registros de origem não são alterados.</p><ul>@foreach($audit as [$label,$count])<li>{{ $label }}: <strong>{{ $count }}</strong></li>@endforeach</ul></section>
 <section class="siged-panel"><h2>Registros disponíveis</h2><div class="siged-metrics">
 @foreach($records as [$number,$title,$count,$note])<a class="siged-metric" href="{{ route('educacenso.consult',['record'=>$number,'year'=>$year,'ref_cod_escola'=>$school->getKey(),'ref_cod_instituicao'=>$school->ref_cod_instituicao]) }}"><span>Registro {{ $number }} · {{ $title }}</span><strong>{{ number_format($count,0,',','.') }}</strong><small>{{ $note }}</small></a>@endforeach
 </div><p>Contagens de linhas, não de pessoas distintas. Zero não comprova pendência. Revise os registros antes de gerar o arquivo.</p>
