@@ -89,7 +89,7 @@
     <script src='{{ Asset::get('/intranet/scripts/summernote/summernote-pt-BR.js') }}'></script>
     <link rel="stylesheet" href="{{ Asset::get('css/siged.css') }}">
 </head>
-<body>
+<body class="siged-legacy">
 
 @if(!empty($config['app']['gtm']['id']))
     <!-- Google Tag Manager (noscript) -->
@@ -100,60 +100,20 @@
 @endif
 <div id="DOM_expansivel" class="DOM_expansivel"></div>
 <table class='tabelanum1' id="tablenum1" style="border: 0; padding: 0; border-collapse: collapse;" role="presentation">
-    <tr id="topo" class="topo">
-        <td colspan="2">
-            <header class="ieducar-header">
-                <div class="ieducar-header-logo">
-                    <h1><a href="{{ Asset::get('/') }}">SIGED Bonito</a></h1>
-                </div>
-                <div class="ieducar-header-links">
-                    <div class="dropdown">
-                        <div class="dropbtn">{{ $loggedUser->name }}</div>
-                        <div class="dropdown-content">
-                            <a href="{{ Asset::get('intranet/agenda.php') }}">Agenda</a>
-                            <a href="{{ Asset::get('intranet/meusdados.php') }}">Meus dados</a>
-                            <a href="{{ Asset::get('intranet/logof.php') }}" id="logout">Sair</a>
-                        </div>
-                    </div>
-                    <a href="{{ Asset::get('intranet/meusdados.php') }}" class="avatar" title="Meus dados">
-                        <img class="avatar-35" src="{{ session('logged_user_picture') }}" alt="Perfil">
-                    </a>
-                    <div class="dropdown notifications">
-                        <div class="dropbtn notifications">
-                            <img alt="Notificação" src="{{ Asset::get('intranet/imagens/icon-nav-notifications.png') }}">
-                            <span class="notification-balloon"></span>
-                        </div>
-                        <div class="dropdown-content-notifications">
-                            <div class="notifications-bar">
-                                <span> Notificações </span>
-                                <a href="/notificacoes" class="btn-all-notifications">Ver todas</a>
-                                <a class="btn-mark-all-read">Marcar todas como lidas (<span class="not-read-count">0</span>)</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </header>
-        </td>
-    </tr>
-
     <tr>
         <td colspan="3">
             <table class='tabelanum2' style="border: 0; padding: 0; border-collapse: collapse;" role="presentation">
                 <tr>
-                    <td id="menu_lateral" class="r3c1" style="width: 170px">
+                    <td id="menu_lateral" class="r3c1">
                         @include('layout.menu')
                     </td>
 
                     <td style="vertical-align: top">
                         <table class='tabelanum2' style="border: 0; padding: 0; border-collapse: collapse; margin: 0" role="presentation">
-                            <tr>
-                                <td>
-                                    @include('layout.topmenu')
-                                </td>
-                            </tr>
+                            <tr id="topo" class="topo"><td>@include('siged.header')</td></tr>
 
                             <tr>
-                                <td height="100%" id="corpo" style="vertical-align: top">
+                                <td height="100%" id="corpo" style="vertical-align: top"><div class="siged-legacy-content">
                                     <table class='tablelistagem' style="border: 0; width: 100%" role="presentation">
                                         <tr style="height: 10px">
                                             <td class='fundoLocalizacao' colspan='2'>
@@ -163,6 +123,7 @@
                                     </table>
 
                                     @yield('content')
+                                    </div>
                                 </td>
                             </tr>
                         </table>
