@@ -21,6 +21,9 @@ Route::get('/siged/busca', [\App\Http\Controllers\SigedSchoolController::class, 
 Route::post('/siged/busca', [\App\Http\Controllers\SigedSchoolController::class, 'search'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.search.submit');
 Route::get('/siged/escolas/{school}', [\App\Http\Controllers\SigedSchoolController::class, 'school'])->whereNumber('school')->name('siged.school');
 
+Route::get('/siged/frequencia', [\App\Http\Controllers\SigedAttendanceController::class, 'index'])->name('siged.attendance');
+Route::post('/siged/frequencia', [\App\Http\Controllers\SigedAttendanceController::class, 'store'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.attendance.store');
+
 Route::get('/config', [WebController::class, 'config']);
 Route::get('/user', [WebController::class, 'user']);
 Route::get('/institution', [WebController::class, 'institution']);

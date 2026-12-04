@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --non-interactive
 COPY . .
-RUN node --check public/js/siged-navigation.js && node --check public/js/siged-school.js && node --check public/js/siged-diario.js && node --check public/vendor/legacy/Avaliacao/Assets/Javascripts/Diario.js && yarn build
+RUN node --check public/js/siged-navigation.js && node --check public/js/siged-school.js && node --check public/js/siged-diario.js && node --check public/js/siged-attendance.js && node --check public/vendor/legacy/Avaliacao/Assets/Javascripts/Diario.js && yarn build
 
 FROM composer:2.10 AS composer
 FROM php:8.5-fpm-alpine
@@ -35,6 +35,6 @@ RUN rm -f /etc/nginx/http.d/default.conf \
     && cp docker/nginx/conf.d/nginx.conf /etc/nginx/http.d/ieducar-settings.conf \
     && cp docker/nginx/conf.d/default.conf /etc/nginx/http.d/ieducar.conf \
     && sed 's/fpm:9000/127.0.0.1:9000/' docker/nginx/conf.d/upstream.conf > /etc/nginx/http.d/upstream.conf
-RUN php -l app/Http/Controllers/SigedSchoolController.php && php -l app/Http/Controllers/SigedDashboardController.php && php -l routes/web-authenticated.php && php -l ieducar/intranet/educar_turma_lst.php && php -l ieducar/intranet/educar_turma_det.php && nginx -t
+RUN php -l app/Http/Controllers/SigedAttendanceController.php && php -l database/migrations/table/2026_12_04_130000_create_siged_daily_attendance.php && php -l app/Http/Controllers/SigedSchoolController.php && php -l app/Http/Controllers/SigedDashboardController.php && php -l routes/web-authenticated.php && php -l ieducar/intranet/educar_turma_lst.php && php -l ieducar/intranet/educar_turma_det.php && nginx -t
 EXPOSE 10000
 CMD ["sh", "docker/render/start.sh"]

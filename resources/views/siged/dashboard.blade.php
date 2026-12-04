@@ -39,6 +39,9 @@
                         @endforeach
                     </div></section>
                 @endif
+                @if($user->can('view', 642))
+                    <section class="siged-panel"><h2>Gestão pedagógica</h2><div class="siged-quick-actions"><a class="siged-primary-action" href="{{ route('siged.attendance') }}">Abrir frequência diária</a></div></section>
+                @endif
                 <section class="siged-panel"><h2>Áreas de trabalho</h2><p>Entre diretamente nas funcionalidades liberadas para seu perfil.</p>
                     <div class="siged-shortcuts">
                         @forelse($shortcuts as $item)

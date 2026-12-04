@@ -32,6 +32,7 @@ function init(){
  if(path===diary&&search){
    const actions=el('div','siged-school-actions');
    actions.append(button('Abrir planilha',()=>{if(shown(search)&&!search.disabled)search.click()},true));
+   const daily=el('a','siged-school-btn','Frequência diária');daily.href='/siged/frequencia';actions.append(daily);
    head.append(actions);
    const filter=el('div','siged-diario-context');
    const selectors=[['ano','Ano'],['ref_cod_escola','Escola'],['ref_cod_turma','Turma'],['etapa','Etapa'],['ref_cod_componente_curricular','Componente']];

@@ -4,6 +4,9 @@
     @if(auth()->user() && (auth()->user()->can('view', 561) || auth()->user()->can('view', 578) || auth()->user()->can('view', 586)))
         <a class="siged-nav-home" href="{{ route('siged.search') }}"><i class="fa fa-search" aria-hidden="true"></i> Busca integrada</a>
     @endif
+    @if(auth()->user() && auth()->user()->can('view', 642))
+        <a class="siged-nav-home" href="{{ route('siged.attendance') }}"><i class="fa fa-check-square-o" aria-hidden="true"></i> Frequência diária</a>
+    @endif
     <label class="siged-nav-search-label">Localizar funcionalidade<input class="siged-nav-search" type="search" placeholder="Buscar no menu..." autocomplete="off"></label>
     <div class="siged-nav-tree">
         @include('siged.navigation-items', ['items' => $items, 'menuLevel' => 0])
