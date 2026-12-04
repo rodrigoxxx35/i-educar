@@ -58,7 +58,7 @@ jobs:
           coverage: none
       - name: Install audited dependencies
         run: |
-          if composer audit --locked --no-interaction; then
+          if composer validate --no-check-publish --no-check-all && composer audit --locked --no-interaction; then
             composer install --no-interaction --prefer-dist
           else
             composer update --no-interaction --prefer-dist --minimal-changes
