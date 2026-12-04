@@ -1,0 +1,44 @@
+# Demonstração gratuita. Os datastores já existem no workspace.
+services:
+  - type: web
+    name: siged-bonito
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: siged-bonito
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    envVars:
+      - key: APP_NAME
+        value: SIGED Bonito
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: America/Bahia
+      - key: LEGACY_CODE
+        value: "true"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: siged-bonito-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: siged-bonito-cache
+          type: keyvalue
+          property: connectionString
+      - key: CACHE_STORE
+        value: redis
+      - key: REDIS_CLIENT
+        value: predis
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: SESSION_DRIVER
+        value: file
+      - key: SIGED_APP_SECRET
+        generateValue: true
+      - key: SIGED_ADMIN_PASSWORD
+        generateValue: true
