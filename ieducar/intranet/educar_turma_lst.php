@@ -77,6 +77,8 @@ return new class extends clsListagem
             'Curso',
             'Escola',
             'Situação',
+            'Enturmados / capacidade',
+            'Vagas disponíveis',
         ];
 
         $this->addCabecalhos(coluna: $lista_busca);
@@ -175,7 +177,7 @@ return new class extends clsListagem
             ])
             ->active()
             ->orderBy(column: 'nm_turma')
-            ->paginate(perPage: $this->limite, columns: ['cod_turma', 'ano', 'nm_turma', 'ref_ref_cod_escola', 'turma_turno_id', 'ref_ref_cod_serie', 'ref_cod_curso', 'visivel', 'multiseriada'], pageName: 'pagina_' . $this->nome);
+            ->paginate(perPage: $this->limite, columns: ['cod_turma', 'ano', 'nm_turma', 'ref_ref_cod_escola', 'turma_turno_id', 'ref_ref_cod_serie', 'ref_cod_curso', 'visivel', 'multiseriada', 'max_aluno'], pageName: 'pagina_' . $this->nome);
 
         // monta a lista
         if ($lista->isNotEmpty()) {
@@ -214,6 +216,11 @@ return new class extends clsListagem
                 } else {
                     $lista_busca[] = "<a href=\"educar_turma_det.php?cod_turma={$registro->id}\">Inativo</a>";
                 }
+                // SIGED 04/12/2026: ocupação conforme a regra original de enturmação.
+                $totalEnturmados = $registro->getTotalEnrolled();
+                $capacidade = (int) $registro->max_aluno;
+                $lista_busca[] = $totalEnturmados . ' / ' . $capacidade;
+                $lista_busca[] = (string) max(0, $capacidade - $totalEnturmados);
                 $this->addLinhas(linha: $lista_busca);
             }
         }

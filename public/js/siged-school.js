@@ -64,7 +64,8 @@ function init(){
        input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
        bar.append(input,btn('Buscar',submit,true));
        if(table){
-         const advanced=btn('Filtros completos',()=>{const expanded=table.classList.toggle('siged-filters-expanded');table.classList.toggle('siged-filters-collapsed',!expanded);advanced.setAttribute('aria-expanded',String(expanded));advanced.textContent=expanded?'Ocultar filtros':'Filtros completos'});
+         table.classList.add('siged-filters-expanded');
+         const advanced=btn('Ocultar filtros',()=>{const expanded=table.classList.toggle('siged-filters-expanded');table.classList.toggle('siged-filters-collapsed',!expanded);advanced.setAttribute('aria-expanded',String(expanded));advanced.textContent=expanded?'Ocultar filtros':'Filtros completos'});
          advanced.setAttribute('aria-expanded','true');bar.append(advanced);
          // Nunca ocultar filtros preenchidos ou seleções obrigatórias automaticamente.
          filter.insertBefore(bar,table);

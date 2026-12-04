@@ -211,6 +211,14 @@ return new class extends clsDetalhe
             );
         }
 
+        // SIGED 04/12/2026: contagem da turma já autorizada pela tela original.
+        $turmaOcupacao = LegacySchoolClass::find($this->cod_turma);
+        if ($turmaOcupacao) {
+            $totalEnturmados = $turmaOcupacao->getTotalEnrolled();
+            $this->addDetalhe(detalhe: ['Alunos enturmados (sem dependência)', $totalEnturmados]);
+            $this->addDetalhe(detalhe: ['Vagas disponíveis', max(0, (int) $turmaOcupacao->max_aluno - $totalEnturmados)]);
+        }
+
         if ($registro['max_aluno']) {
             $this->addDetalhe(
                 detalhe: [
