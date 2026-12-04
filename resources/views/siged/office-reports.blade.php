@@ -7,7 +7,7 @@
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <div class="siged-school-actions"><a class="siged-school-btn" href="{{ route('siged.office.reports',['year'=>$year,'school'=>$chosen,'format'=>'csv']) }}">Baixar CSV</a><button class="siged-school-btn" id="siged-print" type="button">Imprimir relatório</button><a class="siged-school-btn" href="{{ route('siged.office') }}">Voltar à central</a></div>
 </section>
-<section class="siged-panel"><h2>Consolidado · {{ $year }}</h2><p>Registros não excluídos e últimas matrículas do ano. Alunos distintos são contados por escola; não some essa coluna para obter o total único da rede. As situações incluem matrículas regulares e de dependência. Os indicadores administrativos não equivalem aos resultados oficiais do Censo Escolar.</p>
+<section class="siged-panel"><h2>Consolidado · {{ $year }}</h2><p>Registros não excluídos e últimas matrículas do ano. Alunos distintos são contados por escola; não some essa coluna para obter o total único da rede. As situações incluem matrículas regulares e de dependência. As categorias são mutuamente exclusivas; situações não reconhecidas aparecem em Outras situações. Transferências e abandono são contados apenas entre os registros abrangidos por este filtro. Os indicadores administrativos não equivalem aos resultados oficiais do Censo Escolar.</p>
 <div class="siged-attendance-reconcile"><table><thead><tr>@foreach($columns as $label)<th>{{ $label }}</th>@endforeach</tr></thead><tbody>
 @forelse($rows as $row)<tr>@foreach($columns as $key=>$label)<td>{{ $key==='school' ? $row[$key] : number_format($row[$key],0,',','.') }}</td>@endforeach</tr>
 @empty<tr><td colspan="{{ count($columns) }}">Nenhuma escola disponível.</td></tr>@endforelse
