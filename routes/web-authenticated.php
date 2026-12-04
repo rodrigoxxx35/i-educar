@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/web', [\App\Http\Controllers\SigedDashboardController::class, 'index'])->name('siged.dashboard');
 
 Route::get('/siged/busca', [\App\Http\Controllers\SigedSchoolController::class, 'search'])->name('siged.search');
-Route::post('/siged/busca', [\App\Http\Controllers\SigedSchoolController::class, 'search'])->middleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('siged.search.submit');
+Route::post('/siged/busca', [\App\Http\Controllers\SigedSchoolController::class, 'search'])->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, 'throttle:30,1'])->name('siged.search.submit');
 Route::get('/siged/escolas/{school}', [\App\Http\Controllers\SigedSchoolController::class, 'school'])->whereNumber('school')->name('siged.school');
 
 Route::get('/config', [WebController::class, 'config']);
