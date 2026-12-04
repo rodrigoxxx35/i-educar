@@ -1,21 +1,29 @@
-{{-- Navegação SIGED: usa exclusivamente a árvore de menus autorizada pelo sistema. --}}
+{{-- Menu único, organizado por tarefas. Opções nativas não fixadas continuam em Mais funcionalidades. --}}
+@php
+    $nav=\App\Services\SigedNavigation::build(auth()->user(),$items);
+    $current=request()->getPathInfo();
+    $activePath=static fn($url)=>$url && (parse_url($url,PHP_URL_PATH)===$current || ($url==='/siged/documentos' && str_starts_with($current,'/siged/documentos/') && !str_starts_with($current,'/siged/documentos/protocolo')) || ($url==='/siged/documentos/protocolo' && str_starts_with($current,'/siged/documentos/protocolo/')));
+    $icons=['Início'=>'fa-home','Gestão escolar'=>'fa-building-o','Gestão pedagógica'=>'fa-book','Secretaria escolar'=>'fa-folder-open-o','Administração'=>'fa-cog'];
+@endphp
 <nav class="siged-module-nav" aria-label="Módulos do sistema">
-    <a class="siged-nav-home" href="{{ route('siged.dashboard') }}" @if(request()->routeIs('siged.dashboard')) aria-current="page" @endif><i class="fa fa-home" aria-hidden="true"></i> Visão geral</a>
-    @if(auth()->user() && (auth()->user()->can('view', 561) || auth()->user()->can('view', 578) || auth()->user()->can('view', 586)))
-        <a class="siged-nav-home" href="{{ route('siged.search') }}"><i class="fa fa-search" aria-hidden="true"></i> Busca integrada</a>
-    @endif
-    @if(auth()->user() && auth()->user()->can('view', 642))
-        <a class="siged-nav-home" href="{{ route('siged.attendance') }}"><i class="fa fa-check-square-o" aria-hidden="true"></i> Frequência diária</a>
-        <a class="siged-nav-home" href="{{ route('siged.evaluations') }}">Avaliações e médias</a>
-        <a class="siged-nav-home" href="{{ route('siged.planning') }}">Planejamento pedagógico</a>
-        <a class="siged-nav-home" href="{{ route('siged.report') }}">Acompanhamento individual</a>
-    @endif
-    @if(auth()->user() && (auth()->user()->can('view', 578) || auth()->user()->can('view', 642) || auth()->user()->can('view', 999613) || auth()->user()->can('view', 847) || \App\Http\Controllers\SigedOfficeController::canReports(auth()->user())))
-        <a class="siged-nav-home" href="{{ route('siged.office') }}"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Documentos e relatórios</a>
-    @endif
-    <label class="siged-nav-search-label">Localizar funcionalidade<input class="siged-nav-search" type="search" placeholder="Buscar no menu..." autocomplete="off"></label>
+    <label class="siged-nav-search-label">Buscar funcionalidade<input class="siged-nav-search" type="search" placeholder="Buscar no menu..." autocomplete="off"></label>
     <div class="siged-nav-tree">
-        @include('siged.navigation-items', ['items' => $items, 'menuLevel' => 0])
+        @foreach($nav['groups'] as $label=>$links)
+            <details class="siged-nav-node siged-nav-group" data-label="{{ $label }}" @if(collect($links)->contains(fn($item)=>$activePath($item['url']))) open @endif>
+                <summary><i class="fa {{ $icons[$label] }}" aria-hidden="true"></i><span>{{ $label }}</span><i class="fa fa-angle-down siged-nav-chevron" aria-hidden="true"></i></summary>
+                <div class="siged-nav-children">
+                    @foreach($links as $item)
+                        <a class="siged-nav-link siged-nav-node" data-label="{{ $item['label'] }}" href="{{ $item['url'] }}" @if($activePath($item['url'])) aria-current="page" @endif>{{ $item['label'] }}</a>
+                    @endforeach
+                </div>
+            </details>
+        @endforeach
+        @if($nav['advanced'])
+            <details class="siged-nav-node siged-nav-group siged-nav-advanced" data-label="Mais funcionalidades">
+                <summary><i class="fa fa-th" aria-hidden="true"></i><span>Mais funcionalidades</span><i class="fa fa-angle-down siged-nav-chevron" aria-hidden="true"></i></summary>
+                <div class="siged-nav-children">@include('siged.navigation-advanced',['nodes'=>$nav['advanced'],'activePath'=>$activePath])</div>
+            </details>
+        @endif
     </div>
     <p class="siged-nav-empty" hidden>Nenhuma opção encontrada.</p>
 </nav>
