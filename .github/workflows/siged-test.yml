@@ -64,6 +64,12 @@ jobs:
             composer update --no-interaction --prefer-dist --minimal-changes
           fi
           composer audit --no-interaction
+      - name: Syntax checks and Blade compilation
+        run: |
+          php -l app/Http/Controllers/SigedCertificateController.php
+          php -l app/Http/Controllers/SigedDocumentController.php
+          php -l database/migrations/table/2026_12_04_210000_create_siged_document_protocols.php
+          php artisan view:cache
       - name: Prepare disposable test database
         run: |
           test -f .env || cp .env.example .env
