@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class AdminPasswordCommand extends Command
@@ -38,7 +40,7 @@ class AdminPasswordCommand extends Command
             }
             return DB::transaction(function () use ($secret) {
                 DB::table('siged_bootstrap')->where('id',1)->lockForUpdate()->firstOrFail();
-                if (DB::table('siged_bootstrap')->where('id',2)->exists()) {
+                if (DB::table('siged_bootstrap')->where('id',3)->exists()) {
                     return self::SUCCESS;
                 }
                 $users = User::query()->whereHas('employee',fn ($q)=>$q->where('matricula','admin'))->with('employee','type')->get();
@@ -53,8 +55,16 @@ class AdminPasswordCommand extends Command
                 if (!Hash::check($secret,$stored)) {
                     throw new \RuntimeException('Administrative credential verification failed.');
                 }
-                DB::table('siged_bootstrap')->insert(['id'=>2]);
-                $this->info('SIGED administrator credential configured and verified.');
+                Cache::forget('user_'.$user->getKey());
+                // Exercise the same credential provider that the login form uses.
+                $provider=Auth::guard('web')->getProvider();
+                $credentials=['login'=>'admin','password'=>$secret];
+                $candidate=$provider->retrieveByCredentials($credentials);
+                if (!$candidate || !$provider->validateCredentials($candidate,$credentials)) {
+                    throw new \RuntimeException('Administrator authentication provider rejected the configured credential.');
+                }
+                DB::table('siged_bootstrap')->insert(['id'=>3]);
+                $this->info('SIGED administrator credential configured; web authentication provider verified.');
                 return self::SUCCESS;
             });
         }
