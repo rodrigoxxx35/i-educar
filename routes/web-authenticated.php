@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
  * dentro do grupo com os middlewares de navegação, rodapé e sessão.
  */
 
+Route::get('/web', [\App\Http\Controllers\SigedDashboardController::class, 'index'])->name('siged.dashboard');
+
 Route::get('/config', [WebController::class, 'config']);
 Route::get('/user', [WebController::class, 'user']);
 Route::get('/institution', [WebController::class, 'institution']);
