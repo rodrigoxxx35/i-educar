@@ -15,8 +15,9 @@ class XssByPass
      */
     public function handle($request, Closure $next)
     {
-        $response = $next($request)
-            ->header('X-XSS-Protection', 0);
+        $response = $next($request);
+        // Compatível com respostas Laravel e Symfony, incluindo download CSV.
+        $response->headers->set('X-XSS-Protection', '0');
 
         return $response;
     }
