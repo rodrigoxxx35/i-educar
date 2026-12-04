@@ -176,7 +176,7 @@ class SigedOfficeController extends Controller
     {
         $user = $request->user();
         abort_unless(!$user->isLibrary() && $user->can('view',Process::EDUCACENSO_CONSULT),403);
-        $data = $request->validate(['year'=>'nullable|integer|min:2000|max:2100','school'=>'nullable|integer|min:1|max:2147483647']);
+        $data = $request->validate(['year'=>'nullable|integer|min:2000|max:2100','school'=>'nullable|integer|min:1|max:2147483647','format'=>'nullable|in:csv']);
         $year = (int) ($data['year'] ?? now('America/Bahia')->year);
         $schools = $this->scope->query($user)->with('person','organization')->orderBy('cod_escola')->get();
         $school = null; $records = []; $checks = []; $audit = [];
@@ -190,7 +190,7 @@ class SigedOfficeController extends Controller
                 ['Data de referência cadastrada para o ano',$cutoff && (int)$cutoff->format('Y')===$year,'Data cadastrada: '.($cutoff?->format('d/m/Y') ?? 'não definida').'. Conferir com o calendário oficial do INEP.'],
                 ['Ano letivo cadastrado',$school->academicYears()->where('ano',$year)->where('ativo',1)->exists(),'Conferir o calendário da escola.'],
             ];
-            $classIds=$repository->getBuilderForRecord20($year,$id)->select('codTurma');
+            $classIds=$repository->getBuilderForRecord20($year,$id)->whereNotNull('codTurma')->select('codTurma');
             foreach (['Docentes'=> $repository->getBuilderForRecord50($year,$id),'Alunos / vínculos'=>$repository->getBuilderForRecord60($year,$id)] as $label=>$builder) {
                 $missing=(clone $builder)->where(fn($q)=>$q->whereNull('codigoTurma')->orWhereNotIn('codigoTurma',clone $classIds))->count();
                 $audit[]=[$label.' sem turma correspondente no registro 20',$missing];
@@ -201,6 +201,18 @@ class SigedOfficeController extends Controller
                 ['50','Docentes',$repository->getBuilderForRecord50($year,$id)->count(),'Consulta por ano'],
                 ['60','Alunos / vínculos',$repository->getBuilderForRecord60($year,$id)->count(),'Consulta por ano'],
             ];
+        }
+        if (($data['format']??null)==='csv') {
+            abort_unless($school,422,'Selecione uma escola para exportar a conferência.');
+            return response()->streamDownload(function() use($checks,$records,$audit,$year,$id) {
+                $out=fopen('php://output','w');
+                fwrite($out,"\xEF\xBB\xBF");
+                fputcsv($out,['Ano','Código da escola','Categoria','Item','Resultado'],';','"','');
+                foreach ($checks as [$label,$ok,$note]) fputcsv($out,[$year,$id,'Cadastro',$label,$ok?'Identificado':'Conferir'],';','"','');
+                foreach ($records as [$number,$label,$count,$note]) fputcsv($out,[$year,$id,'Registro '.$number,$label,$count],';','"','');
+                foreach ($audit as [$label,$count]) fputcsv($out,[$year,$id,'Vínculos',$label,$count],';','"','');
+                fclose($out);
+            },'siged-educacenso-conferencia-'.$year.'-'.$id.'.csv',['Content-Type'=>'text/csv; charset=UTF-8','Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff']);
         }
         $menu = Menu::user($user);
         $available = $this->authorizedLinks($user,$menu);
