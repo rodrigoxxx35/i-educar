@@ -18,7 +18,7 @@ COPY . .
 # A imagem web não usa pacotes locais de desenvolvimento (Plug and Play).
 # Atualiza dependências quando o lock contém alertas de segurança.
 # A auditoria final é obrigatória: não desativa a proteção do Composer.
-RUN if composer audit --locked --no-dev --no-interaction; then \
+RUN if composer validate --no-check-publish --no-check-all && composer audit --locked --no-dev --no-interaction; then \
         composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader; \
     else \
         php -r '$f="composer.json"; $c=json_decode(file_get_contents($f), true, 512, JSON_THROW_ON_ERROR); unset($c["require-dev"], $c["autoload-dev"]); file_put_contents($f, json_encode($c, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR).PHP_EOL);' \
