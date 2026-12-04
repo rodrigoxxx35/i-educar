@@ -12,16 +12,9 @@
 <body class="siged-dashboard">
     <a class="siged-skip" href="#painel-conteudo">Ir para o conteúdo</a>
     <div class="siged-shell">
-        <aside class="siged-dash-sidebar" id="siged-sidebar" aria-label="Menu de navegação">
-            <a href="{{ route('siged.dashboard') }}" class="siged-dash-brand"><img src="{{ Asset::get('svg/siged.svg') }}" alt="" width="42" height="42"><span><strong>SIGED Bonito</strong><small>Gestão educacional</small></span></a>
-            @include('siged.navigation', ['items' => $menu, 'menuLevel' => 0])
-        </aside>
+        @include('siged.sidebar',['items'=>$menu])
         <div class="siged-dash-body">
-            <header class="siged-dash-header">
-                <button type="button" class="siged-mobile-menu" aria-controls="siged-sidebar" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i> Menu</button>
-                <div><strong>Secretaria Municipal de Educação</strong><small>Bonito · Bahia</small></div>
-                <div class="siged-profile"><i class="fa fa-user-circle" aria-hidden="true"></i><span><strong>{{ $user->name }}</strong><small>{{ $user->role }}</small></span><a href="{{ Asset::get('intranet/logof.php') }}">Sair</a></div>
-            </header>
+            @include('siged.header')
             <main id="painel-conteudo" class="siged-dash-content">
                 @yield('content')
                 <footer class="siged-dash-footer">SIGED Bonito · Gestão educacional <a href="{{ Asset::get('siged-licenca.html') }}">Licença e código-fonte</a></footer>
