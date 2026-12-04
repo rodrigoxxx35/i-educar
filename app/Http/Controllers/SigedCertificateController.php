@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class SigedCertificateController extends Controller
 {
@@ -80,7 +83,8 @@ class SigedCertificateController extends Controller
 
     private function render(array $data, ?string $code=null, ?string $digest=null, bool $revoked=false)
     {
-        return response()->view('siged.certificates-print',compact('data','code','digest','revoked'))
+        $revision=hash('sha256',json_encode($data,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+        return response()->view('siged.certificates-print',compact('data','code','digest','revoked','revision'))
             ->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow')->header('Referrer-Policy','no-referrer');
     }
 
@@ -91,10 +95,11 @@ class SigedCertificateController extends Controller
 
     public function issue(Request $request,string $type,int $registration)
     {
-        $request->validate(['confirm'=>'accepted']);
+        $validated=$request->validate(['confirm'=>'accepted','revision'=>'required|string|size:64']);
         $data=$this->snapshot($request->user(),$type,$registration);
         abort_if($type==='historico' && !$data['history'],422,'Nenhum histórico registrado nesta unidade.');
         $json=json_encode($data,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+        abort_unless(hash_equals(hash('sha256',$json),$validated['revision']),409,'Os dados mudaram desde a conferência. Abra novamente a minuta.');
         $code=(string)Str::uuid();
         DB::table('siged_document_protocols')->insert(['code'=>$code,'school_id'=>$data['school_id'],'document_type'=>$type,
             'issued_by'=>$request->user()->getKey(),'payload'=>Crypt::encryptString($json),'digest'=>hash('sha256',$json),'created_at'=>now()]);
@@ -114,9 +119,42 @@ class SigedCertificateController extends Controller
     public function verify(Request $request,string $code)
     {
         $row=$this->protocol($request,$code);
-        $json=Crypt::decryptString($row->payload);
-        abort_unless(hash_equals($row->digest,hash('sha256',$json)),409,'Integridade do registro não confirmada.');
-        return $this->render(json_decode($json,true,512,JSON_THROW_ON_ERROR),$row->code,$row->digest,$row->revoked_at!==null);
+        return $this->render($this->verifiedData($row),$row->code,$row->digest,$row->revoked_at!==null);
+    }
+
+
+    private function verifiedData(object $row): array
+    {
+        try {
+            $json=Crypt::decryptString($row->payload);
+            abort_unless(hash_equals($row->digest,hash('sha256',$json)),409,'Integridade do registro não confirmada.');
+            $data=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+        } catch (DecryptException|\JsonException) {
+            abort(409,'Integridade do registro não confirmada.');
+        }
+        abort_unless(is_array($data) && ($data['type']??null)===$row->document_type && (int)($data['school_id']??0)===(int)$row->school_id,409);
+        return $data;
+    }
+
+    public function pdf(Request $request,string $code)
+    {
+        $row=$this->protocol($request,$code);
+        $data=$this->verifiedData($row);
+        $digest=$row->digest; $revoked=$row->revoked_at!==null;
+        $options=new Options();
+        $options->set('isRemoteEnabled',false);
+        $options->set('isPhpEnabled',false);
+        $options->set('isJavascriptEnabled',false);
+        $options->set('defaultFont','DejaVu Sans');
+        $pdf=new Dompdf($options);
+        $pdf->setPaper('A4','portrait');
+        $pdf->loadHtml(view('siged.certificates-pdf',compact('data','code','digest','revoked'))->render(),'UTF-8');
+        $pdf->render();
+        return response($pdf->output(),200,[
+            'Content-Type'=>'application/pdf',
+            'Content-Disposition'=>'attachment; filename="siged-'.$code.'.pdf"',
+            'Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff','X-Robots-Tag'=>'noindex, nofollow',
+        ]);
     }
 
     public function revoke(Request $request,string $code)
@@ -131,9 +169,19 @@ class SigedCertificateController extends Controller
     public function lookup(Request $request)
     {
         $user=$request->user(); abort_unless(SigedDocumentController::allowed($user),403);
-        $data=$request->validate(['code'=>'nullable|uuid']);
+        $types=['matricula'=>'Matrícula','escolaridade'=>'Escolaridade','transferencia'=>'Transferência'];
+        if ($user->can('view',999613)) $types['historico']='Histórico';
+        $data=$request->validate(['code'=>'nullable|uuid','school'=>'nullable|integer|min:1|max:2147483647',
+            'type'=>'nullable|in:'.implode(',',array_keys($types)),'status'=>'nullable|in:active,revoked']);
         if (!empty($data['code'])) return redirect()->route('siged.certificates.verify',['code'=>$data['code']]);
+        $schools=$this->scope->query($user)->with('person','organization')->orderBy('cod_escola')->get();
+        $school=$data['school']??null; $type=$data['type']??null; $status=$data['status']??null;
+        if ($school) abort_unless($schools->contains(fn($s)=>(int)$s->getKey()===(int)$school),404);
+        $rows=DB::table('siged_document_protocols')->whereIn('school_id',$schools->modelKeys())->whereIn('document_type',array_keys($types))
+            ->when($school,fn($q)=>$q->where('school_id',$school))->when($type,fn($q)=>$q->where('document_type',$type))
+            ->when($status==='active',fn($q)=>$q->whereNull('revoked_at'))->when($status==='revoked',fn($q)=>$q->whereNotNull('revoked_at'))
+            ->select('code','school_id','document_type','created_at','revoked_at')->orderByDesc('created_at')->orderBy('code')->paginate(25)->withQueryString();
         $menu=Menu::user($user);
-        return response()->view('siged.certificates-lookup',compact('user','menu'))->header('Cache-Control','private, no-store');
+        return response()->view('siged.certificates-lookup',compact('user','menu','rows','types','schools','school','type','status'))->header('Cache-Control','private, no-store');
     }
 }
