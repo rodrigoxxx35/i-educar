@@ -10,3 +10,4 @@
         </div>
     </details>
 </header>
+@if(getenv('SIGED_DEMO_DATA')==='1')<div role="status" style="background:#fff4d5;color:#744700;padding:9px 18px;font:600 12px system-ui">AMBIENTE DE DEMONSTRAÇÃO — alunos, turmas e registros simulados. Não utilizar para emissão oficial ou envio ao Educacenso.</div>@endif
