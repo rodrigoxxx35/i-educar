@@ -53,7 +53,7 @@ test('admin consulta os quatro registros nativos no painel de conferência',func
     $user=LegacyUserFactory::new()->admin()->create();
     LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
     $this->actingAs($user)->get('/siged/educacenso?school='.$school->getKey().'&year='.now('America/Bahia')->year)
-        ->assertOk()->assertViewHas('records',fn ($rows)=>count($rows)===4 && array_column($rows,0)===['20','40','50','60']);
+        ->assertOk()->assertViewHas('records',fn ($rows)=>count($rows)===4 && array_column($rows,0)===['20','40','50','60'])->assertViewHas('audit',fn ($rows)=>count($rows)===2);
 });
 
 test('relatório discrimina situações de matrícula sem dupla contagem e exporta as categorias',function(){
@@ -96,4 +96,38 @@ test('minuta de matrícula exige autorização de edição e vínculo escolar e 
     $this->get($url.'?school='.$denied->getKey())->assertNotFound();
     $reader=LegacyUserFactory::new()->school()->withSchool($allowed)->withAccess(578,modify:false,remove:false)->create();
     $this->actingAs($reader)->get($url.'/'.$valid->getKey())->assertForbidden();
+});
+
+test('protocolo de escolaridade preserva a minuta e restringe acesso à escola',function(){
+    $a=LegacySchoolFactory::new()->withName('SIGED Escola Original')->create();
+    $b=LegacySchoolFactory::new()->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($a)->withAccess(578)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $r=LegacyRegistrationFactory::new()->create(['ref_ref_cod_escola'=>$a->getKey(),'ano'=>now('America/Bahia')->year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>3,'dependencia'=>false]);
+    $url='/siged/documentos/modelos/escolaridade/'.$r->getKey();
+    $this->actingAs($user)->get($url)->assertOk()->assertSee('DECLARAÇÃO DE ESCOLARIDADE');
+    $this->get('/siged/documentos/modelos/transferencia/'.$r->getKey())->assertNotFound();
+    $this->get('/siged/documentos/modelos/historico/'.$r->getKey())->assertForbidden();
+    $response=$this->post($url,['confirm'=>1])->assertRedirect();
+    $location=$response->headers->get('Location');
+    $this->get($location)->assertOk()->assertSee('MINUTA PROTOCOLADA')->assertSee('SIGED Escola Original');
+    $r->update(['aprovado'=>4]);
+    $this->get('/siged/documentos/modelos/transferencia/'.$r->getKey())->assertOk();
+    $this->get($location)->assertOk()->assertSee('Cursando');
+    $outsider=LegacyUserFactory::new()->school()->withSchool($b)->withAccess(578)->create();
+    $this->actingAs($outsider)->get($location)->assertNotFound();
+    $this->actingAs($user)->post($location.'/cancelar',['confirm'=>1])->assertRedirect();
+    $this->get($location)->assertOk()->assertSee('PROTOCOLO CANCELADO');
+});
+
+test('extrato do histórico usa exclusivamente registros da unidade autorizada',function(){
+    $a=LegacySchoolFactory::new()->create();
+    $b=LegacySchoolFactory::new()->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($a)->withAccess(578)->withAccess(999613)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $r=LegacyRegistrationFactory::new()->create(['ref_ref_cod_escola'=>$a->getKey(),'ano'=>now('America/Bahia')->year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>3,'dependencia'=>false]);
+    $attrs=['ref_cod_aluno'=>$r->ref_cod_aluno,'ref_cod_matricula'=>$r->getKey(),'ref_cod_instituicao'=>$a->ref_cod_instituicao,'ativo'=>1];
+    \Database\Factories\LegacySchoolHistoryFactory::new()->create($attrs+['ref_cod_escola'=>$a->getKey(),'nm_serie'=>'ETAPA AUTORIZADA','sequencial'=>1]);
+    \Database\Factories\LegacySchoolHistoryFactory::new()->create($attrs+['ref_cod_escola'=>$b->getKey(),'nm_serie'=>'ETAPA RESTRITA','sequencial'=>2]);
+    $this->actingAs($user)->get('/siged/documentos/modelos/historico/'.$r->getKey())->assertOk()->assertSee('ETAPA AUTORIZADA')->assertDontSee('ETAPA RESTRITA');
 });
