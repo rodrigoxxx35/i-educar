@@ -149,8 +149,8 @@ test('formulário de login autentica administrador com senha contendo arroba',fu
     $user=LegacyUserFactory::new()->admin()->create();
     LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
     \Illuminate\Support\Facades\DB::table('portal.funcionario')->where('ref_cod_pessoa_fj',$user->getKey())
-        ->update(['matricula'=>'siged-admin-fixture','senha'=>\Illuminate\Support\Facades\Hash::make($secret),'ativo'=>1,'data_troca_senha'=>now()]);
-    $this->post('/login',['login'=>'siged-admin-fixture','password'=>$secret])->assertRedirect('/');
+        ->update(['matricula'=>'sigedtest','senha'=>\Illuminate\Support\Facades\Hash::make($secret),'ativo'=>1,'data_troca_senha'=>now()]);
+    $this->post('/login',['login'=>'sigedtest','password'=>$secret])->assertRedirect('/');
     $this->assertAuthenticated();
     expect((int)\Illuminate\Support\Facades\Auth::id())->toBe((int)$user->getKey());
 });
