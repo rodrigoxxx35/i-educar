@@ -97,11 +97,29 @@ class SigedOfficeController extends Controller
         $columns = ['school'=>'Escola'];
         $registrations = collect(); $classes = collect(); $staff = collect();
         if ($canStudents) {
-            $columns += ['students'=>'Alunos distintos','registrations'=>'Matrículas','ongoing'=>'Cursando','approved'=>'Aprovadas','failed'=>'Retidas','other'=>'Outras situações'];
+            $columns += ['students'=>'Alunos distintos','registrations'=>'Matrículas','ongoing'=>'Cursando','approved'=>'Aprovadas','failed'=>'Reprovadas','transferred'=>'Transferidas','abandoned'=>'Deixaram de frequentar','reclassified'=>'Reclassificadas','in_exam'=>'Em exame','pre_registration'=>'Pré-matrículas','deceased'=>'Falecidos','other'=>'Outras situações'];
+            $groups = [
+                'ongoing'=>[RegistrationStatus::ONGOING],
+                'approved'=>[RegistrationStatus::APPROVED,RegistrationStatus::APPROVED_PAST_EXAM,RegistrationStatus::APPROVED_WITHOUT_EXAM,RegistrationStatus::APPROVED_WITH_DEPENDENCY,RegistrationStatus::APPROVED_BY_BOARD],
+                'failed'=>[RegistrationStatus::REPROVED,RegistrationStatus::REPROVED_BY_ABSENCE],
+                'transferred'=>[RegistrationStatus::TRANSFERRED],
+                'abandoned'=>[RegistrationStatus::ABANDONED],
+                'reclassified'=>[RegistrationStatus::RECLASSIFIED],
+                'in_exam'=>[RegistrationStatus::IN_EXAM],
+                'pre_registration'=>[RegistrationStatus::PRE_REGISTRATION],
+                'deceased'=>[RegistrationStatus::DECEASED],
+            ];
+            $statusSql = [];
+            $known = [];
+            foreach ($groups as $key=>$codes) {
+                $statusSql[] = 'count(*) FILTER (WHERE aprovado IN ('.implode(',',$codes).')) AS '.$key;
+                $known = array_merge($known,$codes);
+            }
+            $statusSql[] = 'count(*) FILTER (WHERE aprovado IS NULL OR aprovado NOT IN ('.implode(',',$known).')) AS other';
             $registrations = DB::table('pmieducar.matricula')->whereIn('ref_ref_cod_escola',$ids)
                 ->where('ano',$year)->where('ativo',1)->where('ultima_matricula',1)
                 ->selectRaw('ref_ref_cod_escola AS school_id, count(distinct ref_cod_aluno) AS students, count(*) AS registrations')
-                ->selectRaw('count(*) FILTER (WHERE aprovado = 3) AS ongoing, count(*) FILTER (WHERE aprovado IN (1,8,10,12,13)) AS approved, count(*) FILTER (WHERE aprovado IN (2,14)) AS failed, count(*) FILTER (WHERE aprovado IS NULL OR aprovado NOT IN (1,2,3,8,10,12,13,14)) AS other')
+                ->selectRaw(implode(', ',$statusSql))
                 ->groupBy('ref_ref_cod_escola')->get()->keyBy('school_id');
         }
         if ($canClasses) {
