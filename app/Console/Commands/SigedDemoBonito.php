@@ -15,7 +15,6 @@ use App\Models\LegacyAverageFormula;
 use App\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class SigedDemoBonito extends Command
 {
@@ -106,7 +105,7 @@ class SigedDemoBonito extends Command
                     if ($existing) throw new \RuntimeException('Escola existente sem correspondência INEP; conferir antes de importar: '.$name);
                     $person=LegacyPerson::forceCreate(['nome'=>$name,'tipo'=>'J','situacao'=>'A'])->getKey();
                     LegacyOrganization::forceCreate(['idpes'=>$person,'fantasia'=>$name,'origem_gravacao'=>'M','idpes_cad'=>$uid,'operacao'=>'I']);
-                    $school=LegacySchool::forceCreate($common+['ref_cod_instituicao'=>$inst,'ref_idpes'=>$person,'sigla'=>'E'.substr($code,-6),
+                    $school=LegacySchool::forceCreate($common+['ref_cod_instituicao'=>$inst,'ref_idpes'=>$person,'sigla'=>'E'.substr($code,-5),
                         'situacao_funcionamento'=>\iEducar\Modules\Educacenso\Model\SituacaoFuncionamento::EM_ATIVIDADE,
                         'dependencia_administrativa'=>\iEducar\Modules\Educacenso\Model\DependenciaAdministrativaEscola::MUNICIPAL,
                         'zona_localizacao'=>$row['zona']])->getKey();
