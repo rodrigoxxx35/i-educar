@@ -55,3 +55,24 @@ test('admin consulta os quatro registros nativos no painel de conferência',func
     $this->actingAs($user)->get('/siged/educacenso?school='.$school->getKey().'&year='.now('America/Bahia')->year)
         ->assertOk()->assertViewHas('records',fn ($rows)=>count($rows)===4 && array_column($rows,0)===['20','40','50','60']);
 });
+
+test('relatório discrimina situações de matrícula sem dupla contagem e exporta as categorias',function(){
+    $school=LegacySchoolFactory::new()->withName('SIGED Situações')->create();
+    $user=LegacyUserFactory::new()->school()->withSchool($school)->withAccess(561)->withAccess(578)->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    $year=now('America/Bahia')->year;
+    foreach ([1,2,3,4,5,6,7,8,10,11,12,13,14,15] as $status) {
+        LegacyRegistrationFactory::new()->create(['ref_ref_cod_escola'=>$school->getKey(),'ano'=>$year,'ativo'=>1,'ultima_matricula'=>1,'aprovado'=>$status]);
+    }
+    $this->actingAs($user)->get('/siged/relatorios?year='.$year)->assertOk()
+        ->assertViewHas('rows',function($rows){
+            $row=$rows[0];
+            return $row['registrations']===14 && $row['approved']===5 && $row['failed']===2
+                && $row['ongoing']===1 && $row['transferred']===1 && $row['abandoned']===1
+                && $row['reclassified']===1 && $row['in_exam']===1 && $row['pre_registration']===1
+                && $row['deceased']===1 && $row['other']===0
+                && array_sum(array_intersect_key($row,array_flip(['approved','failed','ongoing','transferred','abandoned','reclassified','in_exam','pre_registration','deceased','other'])))===$row['registrations'];
+        });
+    $csv=$this->get('/siged/relatorios?year='.$year.'&format=csv')->assertOk();
+    expect($csv->streamedContent())->toContain('Transferidas')->toContain('Deixaram de frequentar')->toContain('Reprovadas');
+});
