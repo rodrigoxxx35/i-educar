@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# Ambiente experimental do SIGED Bonito.
+FROM node:24-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json yarn.lock ./
+RUN npm install -g yarn@1.22.22 && yarn install --frozen-lockfile
+COPY . .
+RUN yarn build
+
+FROM composer:2.10 AS composer
+FROM php:8.5-fpm-alpine
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_PROCESS_TIMEOUT=900
+RUN apk add --no-cache nginx git unzip libpng-dev libzip-dev postgresql-dev postgresql18-client linux-headers \
+    && docker-php-ext-install -j2 bcmath gd pcntl pdo_pgsql pgsql sockets zip ftp
+WORKDIR /var/www/ieducar
+COPY . .
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /run/nginx \
+    && chown -R www-data:www-data storage bootstrap/cache
+COPY --from=assets /app/public/build ./public/build
+RUN rm -f /etc/nginx/http.d/default.conf \
+    && mkdir -p /etc/nginx/snippets \
+    && cp docker/nginx/snippets/snippets.conf /etc/nginx/snippets/ \
+    && cp docker/nginx/conf.d/nginx.conf /etc/nginx/http.d/ieducar-settings.conf \
+    && cp docker/nginx/conf.d/default.conf /etc/nginx/http.d/ieducar.conf \
+    && sed 's/fpm:9000/127.0.0.1:9000/' docker/nginx/conf.d/upstream.conf > /etc/nginx/http.d/upstream.conf
+EXPOSE 10000
+CMD ["sh", "docker/render/start.sh"]
