@@ -1,3 +1,4 @@
+{{-- Alterado para SIGED Bonito em 04/12/2026 --}}
 @extends('layout.public')
 
 @section('content')
@@ -8,12 +9,12 @@
 
     <form action="{{ Asset::get('login') }}" method="post" id="form-login">
 
-        <label for="login">Matrícula:</label>
-        <input type="text" name="login" id="login" value="{{ old('login') }}">
+        <label for="login">Usuário ou matrícula:</label>
+        <input type="text" name="login" id="login" autocomplete="username" required value="{{ old('login') }}">
 
         <label for="password">Senha:</label>
-        <input type="password" name="password" id="password">
-        <i class="fa fa-eye-slash" id="eye" onclick="showPassword()" onkeyup="showPassword()" aria-hidden="true"></i>
+        <input type="password" name="password" id="password" autocomplete="current-password" required>
+        <button class="siged-password-toggle" type="button" id="eye" onclick="showPassword()" aria-label="Mostrar ou ocultar senha" aria-pressed="false"><i class="fa fa-eye-slash" aria-hidden="true"></i></button>
 
         <button id="form-login-submit" type="submit" class="submit">Entrar</button>
 
@@ -37,14 +38,17 @@
     <script>
         function showPassword() {
             var input = document.getElementById("password");
-            var eye = document.getElementById("eye");
+            var toggle = document.getElementById("eye");
+            var eye = toggle.querySelector("i");
 
             if (input.type === "password") {
                 input.type = "text";
+                toggle.setAttribute("aria-pressed", "true");
                 eye.classList.remove("fa-eye-slash");
                 eye.classList.add("fa-eye");
             } else {
                 input.type = "password";
+                toggle.setAttribute("aria-pressed", "false");
                 eye.classList.remove("fa-eye");
                 eye.classList.add("fa-eye-slash");
             }

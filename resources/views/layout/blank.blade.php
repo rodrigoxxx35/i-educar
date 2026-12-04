@@ -1,3 +1,4 @@
+{{-- Alterado para SIGED Bonito em 04/12/2026 --}}
 <!DOCTYPE html>
 <html lang="pt" class="no-js">
 <head>
@@ -5,8 +6,8 @@
     <meta http-equiv='Content-Type' content='text/html; charset=UTF-8'/>
     <meta http-equiv="Pragma" content="no-cache"/>
     <meta http-equiv="Expires" content="-1"/>
-    <link rel="shortcut icon" href="{{ url('favicon.ico') }}" />
-    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - i-Educar</title>
+    <link rel="icon" type="image/svg+xml" href="{{ Asset::get('svg/siged.svg') }}">
+    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - SIGED Bonito</title>
 
     <script>
         dataLayer = [{
@@ -74,6 +75,7 @@
     <script type="text/javascript" src="{{ Asset::get("/intranet/scripts/jquery.mask.min.js") }} "></script>
 
     <link rel=stylesheet type='text/css' href='{{ Asset::get('/intranet/styles/custom.css') }}'/>
+    <link rel="stylesheet" href="{{ Asset::get('css/siged.css') }}">
 </head>
 <body>
 

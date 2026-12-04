@@ -1,10 +1,11 @@
+{{-- Alterado para SIGED Bonito em 04/12/2026 --}}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="{{ url('favicon.ico') }}" />
-    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - i-Educar</title>
+    <link rel="icon" type="image/svg+xml" href="{{ Asset::get('svg/siged.svg') }}">
+    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - SIGED Bonito</title>
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans">
     <link rel="stylesheet" href="{{ Asset::get('css/vue-multiselect.min.css') }}">
@@ -13,12 +14,13 @@
     @stack('styles')
     @stack('scripts')
     @stack('head')
+    <link rel="stylesheet" href="{{ Asset::get('css/siged.css') }}">
 </head>
 <body>
 <div class="ieducar-container">
     <header class="ieducar-header">
         <div class="ieducar-header-logo">
-            <h1><a href="{{ Asset::get('/') }}">i-Educar</a></h1>
+            <h1><a href="{{ Asset::get('/') }}">SIGED Bonito</a></h1>
         </div>
         <div class="ieducar-header-links">
             <div class="dropdown">
@@ -55,5 +57,6 @@
 </div>
 @include('layout.vue')
 @stack('end')
+<script src="{{ Asset::get('js/siged-navigation.js') }}" defer></script>
 </body>
 </html>

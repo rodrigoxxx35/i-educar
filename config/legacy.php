@@ -1,5 +1,7 @@
 <?php
 
+// Alterado para SIGED Bonito em 04/12/2026.
+
 return [
 
     /*
@@ -51,7 +53,7 @@ return [
     ],
 
     'app' => [
-        'name' => env('APP_NAME', 'i-Educar'),
+        'name' => env('APP_NAME', 'SIGED Bonito'),
         'diario' => [
             'nomenclatura_exame' => '0',
         ],
@@ -64,10 +66,10 @@ return [
         ],
         'template' => [
             'vars' => [
-                'instituicao' => 'Prefeitura Municipal',
+                'instituicao' => 'Prefeitura Municipal de Bonito',
             ],
             'pdf' => [
-                'titulo' => 'Relatório i-Educar',
+                'titulo' => 'Relatório SIGED Bonito',
                 'logo' => '',
             ],
         ],
@@ -80,11 +82,11 @@ return [
         ],
         'locale' => [
             'country' => '45',
-            'province' => 'SP',
-            'timezone' => 'America/Sao_Paulo',
+            'province' => 'BA',
+            'timezone' => 'America/Bahia',
         ],
         'entity' => [
-            'name' => 'Prefeitura Municipal',
+            'name' => 'Prefeitura Municipal de Bonito',
         ],
         'user_accounts' => [
             'default_password_expiration_period' => '180',

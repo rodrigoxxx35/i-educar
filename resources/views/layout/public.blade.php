@@ -1,9 +1,11 @@
+{{-- Alterado para SIGED Bonito em 04/12/2026 --}}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
-    <link rel="shortcut icon" href="{{ url('favicon.ico') }}">
-    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - i-Educar</title>
+    <link rel="icon" type="image/svg+xml" href="{{ Asset::get('svg/siged.svg') }}">
+    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - SIGED Bonito</title>
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans">
     <link rel="stylesheet" href="{{ Asset::get('intranet/styles/login.css') }}">
@@ -37,6 +39,7 @@
         }
     </script>
     @endif
+    <link rel="stylesheet" href="{{ Asset::get('css/siged.css') }}">
 </head>
 
 <body>
@@ -49,11 +52,7 @@
 
 <div id="main">
 
-    <div>
-        <img alt="Logo" style="width: 150px" src="{{ config('legacy.config.ieducar_image') ?? url('intranet/imagens/brasao-republica.png') }}" >
-    </div>
-
-    <h1>{{ config('legacy.config.ieducar_entity_name') }}</h1>
+    <div class="siged-login-brand"><img src="{{ Asset::get('svg/siged.svg') }}" alt="" width="64" height="64"><h1>SIGED Bonito</h1><p>Sistema Integrado de Gestão Educacional</p><p>Bonito · Bahia</p></div>
 
     @if (session('status'))
         <output class="success">{{ session('status') }}</output>
@@ -69,31 +68,6 @@
 
 </div>
 
-<div id="footer">
-    <div>
-        {!! config('legacy.config.ieducar_login_footer') !!}
-    </div>
-
-    <div class="footer-social">
-
-        {!! config('legacy.config.ieducar_external_footer') !!}
-
-        @if(config('legacy.config.facebook_url') || config('legacy.config.linkedin_url') || config('legacy.config.twitter_url'))
-            <div class="social-icons">
-                <p> Siga-nos nas redes sociais&nbsp;&nbsp;</p>
-                @if(config('legacy.config.facebook_url'))
-                    <a target="_blank" href="{{ config('legacy.config.facebook_url')}}" rel="noopener"><img alt="Logomarca do Facebbok" src="{{ Asset::get('intranet/imagens/icon-social-facebook.png') }}"></a>
-                @endif
-                @if(config('legacy.config.linkedin_url'))
-                    <a target="_blank" href="{{ config('legacy.config.linkedin_url')}}" rel="noopener"><img alt="Logomarca do Linkedin" src="{{ Asset::get('intranet/imagens/icon-social-linkedin.png') }}"></a>
-                @endif
-                @if(config('legacy.config.twitter_url'))
-                    <a target="_blank" href="{{ config('legacy.config.twitter_url')}}" rel="noopener"><img alt="Logomarca do Twitter" src="{{ Asset::get('intranet/imagens/icon-social-twitter.png') }}"></a>
-                @endif
-            </div>
-        @endif
-    </div>
-</div>
-
+<div id="footer" class="siged-public-footer">Secretaria Municipal de Educação · Bonito/BA<br><a href="{{ Asset::get('siged-licenca.html') }}">Licença e código-fonte</a></div>
 </body>
 </html>

@@ -1,3 +1,4 @@
+{{-- Alterado para SIGED Bonito em 04/12/2026 --}}
 <!DOCTYPE html>
 <html lang="pt" class="no-js">
 <head>
@@ -6,8 +7,8 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="-1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="shortcut icon" href="{{ url('favicon.ico') }}" />
-    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - i-Educar</title>
+    <link rel="icon" type="image/svg+xml" href="{{ Asset::get('svg/siged.svg') }}">
+    <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - SIGED Bonito</title>
 
     <script>
         dataLayer = [{
@@ -85,6 +86,7 @@
     <script src='{{ Asset::get('/intranet/scripts/jquery/jquery-ui.min-1.9.2/js/jquery-ui-1.9.2.custom.min.js') }}'></script>
     <script src='{{ Asset::get('/intranet/scripts/summernote/summernote-lite.js') }}'></script>
     <script src='{{ Asset::get('/intranet/scripts/summernote/summernote-pt-BR.js') }}'></script>
+    <link rel="stylesheet" href="{{ Asset::get('css/siged.css') }}">
 </head>
 <body>
 
@@ -101,7 +103,7 @@
         <td colspan="2">
             <header class="ieducar-header">
                 <div class="ieducar-header-logo">
-                    <h1><a href="{{ Asset::get('/') }}">i-Educar</a></h1>
+                    <h1><a href="{{ Asset::get('/') }}">SIGED Bonito</a></h1>
                 </div>
                 <div class="ieducar-header-links">
                     <div class="dropdown">
@@ -252,5 +254,6 @@
 
 @stack('end')
 
+<script src="{{ Asset::get('js/siged-navigation.js') }}" defer></script>
 </body>
 </html>
