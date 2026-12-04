@@ -43,7 +43,17 @@ test('planejamento valida códigos, salva e impede sobrescrita concorrente; rela
     $this->assertDatabaseHas('siged_lesson_plans',['class_id'=>$class->getKey(),'title'=>'Frações','bncc_codes'=>'EF06MA01']);
     $this->post('/siged/planejamento',$payload)->assertSessionHasErrors('title');
     $this->assertDatabaseCount('siged_lesson_plans',1);
-    $this->get('/siged/avaliacoes?'.$query)->assertOk()->assertViewHas('rows',fn ($rows)=>count($rows)===1);
+    $score = \Database\Factories\LegacyStudentScoreFactory::new()->create(['matricula_id'=>$entry->ref_cod_matricula]);
+    \Database\Factories\LegacyDisciplineScoreFactory::new()->create([
+        'nota_aluno_id'=>$score->getKey(),'componente_curricular_id'=>$data['discipline_id'],
+        'etapa'=>'1','nota'=>8,'nota_arredondada'=>8,'nota_original'=>6,'nota_recuperacao'=>8,
+    ]);
+    \Database\Factories\LegacyDisciplineScoreAverageFactory::new()->create([
+        'nota_aluno_id'=>$score->getKey(),'componente_curricular_id'=>$data['discipline_id'],
+        'etapa'=>'1','media'=>7,'media_arredondada'=>7,
+    ]);
+    $this->get('/siged/avaliacoes?'.$query)->assertOk()->assertViewHas('rows',fn ($rows)=>count($rows)===1
+        && (float) $rows[0]['note'] === 8.0 && (float) $rows[0]['recovery'] === 8.0 && (float) $rows[0]['average'] === 7.0);
     $this->get('/siged/acompanhamento?'.$query.'&student='.$entry->ref_cod_matricula)->assertOk()->assertViewHas('rows',fn ($rows)=>count($rows)===1);
     $this->get('/siged/acompanhamento?'.$query.'&student=2147483647')->assertNotFound();
     $this->travelBack();
