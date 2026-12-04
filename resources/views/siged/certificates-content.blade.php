@@ -1,3 +1,4 @@
+@if(getenv('SIGED_DEMO_DATA')==='1' || str_contains(mb_strtoupper($data['student']), 'TESTE SIGED'))<div class="notice" style="font-weight:bold;text-align:center">DEMONSTRAÇÃO — DADOS FICTÍCIOS — SEM VALIDADE OFICIAL</div>@endif
 <header><strong>{{ $data['school'] }}</strong><div>Secretaria escolar</div></header>
 <h1>{{ ['matricula'=>'DECLARAÇÃO DE MATRÍCULA','escolaridade'=>'DECLARAÇÃO DE ESCOLARIDADE','transferencia'=>'DECLARAÇÃO DE SITUAÇÃO DE TRANSFERÊNCIA','historico'=>'EXTRATO DO HISTÓRICO ESCOLAR'][$data['type']] }}</h1>
 <div class="notice">{{ $revoked?'PROTOCOLO CANCELADO — NÃO UTILIZAR':($code?'MINUTA PROTOCOLADA — exige assinatura da autoridade escolar.':'MINUTA — sujeita à conferência e assinatura.') }} Não constitui assinatura digital nem certificação oficial.</div>
