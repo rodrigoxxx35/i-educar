@@ -85,6 +85,10 @@ function init(){
        const links=Array.from(row.querySelectorAll('a[href]'));const detailLink=links.find(a=>isLocal(a,cfg.detail));if(!detailLink)return;
        const action=hrefButton(cfg.entity==='matricula'?'Abrir matrícula':'Visualizar',detailLink.href);
        action.classList.add('siged-row-action');const wrap=make('div','siged-row-action-wrap');wrap.append(action);row.cells[row.cells.length-1].append(wrap);
+       if(cfg.entity==='escola'){
+         const id=new URL(detailLink.href).searchParams.get('cod_escola');
+         if(/^\d+$/.test(id||''))wrap.append(hrefButton('Painel da escola','/siged/escolas/'+id));
+       }
        actionLinks.push({row,detailLink});
      });
      const toolbar=make('div','siged-result-toolbar');toolbar.append(make('span','',dataRows.length+' registros nesta página'));
@@ -98,7 +102,7 @@ function init(){
          const card=make('article','siged-record-card');
          const nameIndex=cfg.entity==='turma'?1:0;card.append(make('h3','',values[nameIndex]||cfg.title));
          values.forEach((v,i)=>{if(i!==nameIndex&&v){const line=make('p');line.append(make('strong','',(names[i]||'Informação')+': '),document.createTextNode(v));card.append(line)}});
-         card.append(hrefButton(cfg.entity==='escola'?'Abrir escola':'Abrir turma',detailLink.href));grid.append(card);
+         card.append(hrefButton(cfg.entity==='escola'?'Abrir escola':'Abrir turma',detailLink.href));if(cfg.entity==='escola'){const id=new URL(detailLink.href).searchParams.get('cod_escola');if(/^\d+$/.test(id||''))card.append(hrefButton('Painel da escola','/siged/escolas/'+id))}grid.append(card);
        });cell.append(grid);
        const set=cards=>{dataRows.forEach(row=>row.hidden=cards);headers.hidden=cards;cardRow.hidden=!cards;listButton.setAttribute('aria-pressed',String(!cards));cardsButton.setAttribute('aria-pressed',String(cards))};
        const listButton=btn('Lista',()=>set(false)),cardsButton=btn('Cards',()=>set(true));toolbar.append(listButton,cardsButton);set(false);
@@ -107,6 +111,7 @@ function init(){
  }
  if(cfg.kind==='detail'){
    details.classList.add('siged-school-detail');
+   if(cfg.entity==='escola'){const id=new URLSearchParams(location.search).get('cod_escola');if(/^\d+$/.test(id||''))actions.append(hrefButton('Painel da escola','/siged/escolas/'+id));}
    mirror(findControl(['editar']),'Editar cadastro',true);
    mirror(findControl(['nova matrícula']),'Nova matrícula',true);
    mirror(findControl(['atualizar histórico']),'Histórico escolar');
@@ -126,6 +131,29 @@ function init(){
    const groups=cfg.entity==='matricula'?[['1. Identificação e ano',['ano','ano_letivo']],['2. Escola e ensino',['ref_cod_instituicao','ref_cod_escola','ref_cod_curso','ref_cod_serie']],['3. Turma',['ref_cod_turma']],['4. Data e revisão',['data_matricula','observacoes']]]:cfg.entity==='aluno'?[['1. Identificação',['nome','nm_aluno','id_federal']],['2. Responsáveis',['idpes_pai','idpes_mae','ref_idpes_responsavel','nome_pai','nome_mae']],['3. Endereço',['cep','logradouro','endereco']],['4. Revisão e salvar',['btn_enviar']]]:cfg.entity==='turma'?[['1. Ano e escola',['ano','ref_cod_escola']],['2. Turma e série',['nm_turma','ref_cod_serie']],['3. Turno e vagas',['turma_turno_id','max_aluno']],['4. Revisão e salvar',['btn_enviar']]]:[['1. Identificação',['nm_escola','ref_idpes']],['2. Localização',['cep','logradouro','endereco']],['3. Revisão e salvar',['btn_enviar']]];
    groups.forEach(([title,ids])=>{const field=findField(ids);if(field)steps.append(btn(title,()=>{const row=field.closest('tr')||field;row.scrollIntoView({block:'center',behavior:'smooth'});if(visible(field))field.focus({preventScroll:true})}))});
    if(steps.children.length)head.after(steps);
+   if(cfg.entity==='matricula'&&save){
+     const nativeForm=formTable.closest('form');
+     const rows=Array.from(formTable.rows);
+     const fields=[['ano','ref_cod_instituicao','ref_cod_escola'],['ref_cod_curso','ref_cod_serie','ref_cod_turma'],['data_matricula','observacoes','dependencia']];
+     const stepRows=fields.map(ids=>new Set(ids.map(id=>findField([id])?.closest('tr')).filter(row=>row&&rows.includes(row))));
+     if(stepRows.every(set=>set.size>0)){
+       const stepNav=make('div','siged-form-steps'),status=make('strong','');
+       let step=0;
+       const labels=['1 de 3 · Ano e escola','2 de 3 · Curso, série e turma','3 de 3 · Data e observações','Revisão completa'];
+       const back=btn('Anterior',()=>render(step-1));
+       const advance=btn('Próximo',()=>{if(step===3)save.click();else render(step+1)},true);
+       const full=btn('Mostrar formulário completo',()=>render(3));
+       function render(n){
+         step=Math.min(3,Math.max(0,n));
+         stepRows.forEach((group,i)=>group.forEach(row=>row.classList.toggle('siged-step-hidden',step!==3&&i!==step)));
+         status.textContent=labels[step];back.disabled=step===0;
+         advance.textContent=step===2?'Revisar':step===3?'Salvar matrícula':'Próximo';
+       }
+       save.addEventListener('click',()=>render(3),true);
+       nativeForm?.addEventListener('submit',()=>render(3),true);
+       stepNav.append(status,back,advance,full);head.after(stepNav);steps.hidden=true;render(0);
+     }
+   }
    // Não ocultamos campos de cadastro: scripts legados podem exigir campos dinâmicos.
  }
 }

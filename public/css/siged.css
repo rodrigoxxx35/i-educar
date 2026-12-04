@@ -89,3 +89,6 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--
 .siged-school-results tr[hidden]{display:none!important}.siged-school-detail td,.siged-school-form td{padding:8px!important}.siged-form-steps{margin:0 0 14px;padding:10px;background:white;border:1px solid #dbe5e8;border-radius:9px}
 .siged-school-page .siged-school-btn:focus-visible{outline:3px solid #32a497;outline-offset:2px}
 @media(max-width:700px){.siged-school-page{padding:8px!important}.siged-school-head{padding:13px}.siged-school-head h1{font-size:20px}.siged-school-actions,.siged-form-steps{gap:5px}.siged-school-btn{white-space:normal}.siged-school-page #form_resultado{overflow-x:auto}.siged-record-grid{grid-template-columns:1fr}}
+
+/* SIGED: busca integrada e etapas da matrícula */
+.siged-step-hidden{display:none!important}.siged-form-steps[hidden]{display:none!important}.siged-form-steps strong{margin-right:auto;color:#193b46}.siged-search-form label{font-weight:650;display:block;margin-bottom:8px}.siged-row-action-wrap{display:flex;flex-wrap:wrap;gap:5px}.siged-record-card .siged-school-btn{margin-right:5px}
