@@ -1,0 +1,10 @@
+[build]
+  publish = "demo-netlify"
+  command = "echo SIGED demonstracao estatica"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"

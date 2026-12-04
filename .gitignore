@@ -77,3 +77,5 @@ ieducar/tests/log
 programmatic-types.graphql
 schema-directives.graphql
 _lighthouse_ide_helper.php
+
+.netlify/
