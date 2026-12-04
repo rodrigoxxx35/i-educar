@@ -35,9 +35,10 @@ return new class extends clsCadastro
             url('intranet/educar_educacenso_index.php') => 'Educacenso',
         ]);
 
-        $exportacao = $_POST['exportacao'];
+        $exportacao = $_POST['exportacao'] ?? null;
 
         if ($exportacao) {
+            abort_if(getenv('SIGED_DEMO_DATA')==='1', 403, 'Exportação oficial bloqueada no ambiente de demonstração.');
             // Fora dos testes: o download termina com `exit()`, que encerraria o
             // processo que roda a suíte.
             // @codeCoverageIgnoreStart
