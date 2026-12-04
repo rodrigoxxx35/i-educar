@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    @auth<meta name="siged-user" content="{{ auth()->id() }}">@endauth
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="{{ Asset::get('svg/siged.svg') }}">

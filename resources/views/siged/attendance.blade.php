@@ -63,13 +63,13 @@
 <p>Totais das chamadas registradas neste componente e turma durante a etapa, até hoje. Ausências justificadas são apresentadas separadamente: a justificativa não equivale automaticamente a presença ou abono.</p>
 <p>Compare com os valores oficiais antes de lançar. Não some automaticamente o total da chamada ao boletim: os lançamentos anteriores podem incluir as mesmas aulas. Para frequência geral, confira todos os componentes e dias letivos conforme a regra da rede.</p>
 <div class="siged-attendance-reconcile">
-<table><thead><tr><th>Estudante</th><th>Aulas registradas</th><th>Presenças</th><th>Ausências</th><th>Justificadas</th><th>Faltas oficiais da etapa</th><th>Regra</th></tr></thead><tbody>
+<table><thead><tr><th>Estudante</th><th>Aulas registradas</th><th>Presenças</th><th>Ausências</th><th>Justificadas</th><th>Faltas oficiais da etapa</th><th>Regra</th><th>Transferência assistida</th></tr></thead><tbody>
 @foreach($reconciliation['rows'] as $row)
-<tr><td>{{ $row['name'] }}</td><td>{{ $row['recorded'] }}</td><td>{{ $row['present'] }}</td><td>{{ $row['absent'] }}</td><td>{{ $row['justified'] }}</td><td>{{ $row['official'] ?? 'Sem total confirmado' }}</td><td>{{ $row['type'] === 2 ? 'Por componente' : ($row['type'] === 1 ? 'Geral' : 'Não identificada') }}</td></tr>
+<tr><td>{{ $row['name'] }}</td><td>{{ $row['recorded'] }}</td><td>{{ $row['present'] }}</td><td>{{ $row['absent'] }}</td><td>{{ $row['justified'] }}</td><td>{{ $row['official'] ?? 'Sem total confirmado' }}</td><td>{{ $row['type'] === 2 ? 'Por componente' : ($row['type'] === 1 ? 'Geral' : 'Não identificada') }}</td><td>@if($canWrite && $row['type'] === 2 && $row['official'] === null && $row['recorded'] > 0 && $row['justified'] === 0 && $row['absent'] <= 9999)<button class="siged-school-btn" type="button" data-siged-transfer="{{ json_encode(['user'=>(string) $user->getKey(),'class'=>(string) $class->getKey(),'discipline'=>(string) $data['discipline_id'],'stage'=>(string) $reconciliation['stage'],'registration'=>(string) $row['id'],'total'=>(int) $row['absent']]) }}">Preparar lançamento de {{ $row['absent'] }} falta(s)</button>@else Conferência manual @endif</td></tr>
 @endforeach
 </tbody></table>
 </div>
-<p>Somente enturmações elegíveis na data selecionada. Registros históricos permanecem preservados e não são automaticamente transferidos para outra turma.</p>
+<p>A transferência assistida só prepara sugestões de faltas por componente sem total oficial identificado e sem justificativas. Abra a turma, etapa e componente correspondentes no diário, confira o estudante e confirme o lançamento. Nenhum valor existente é substituído. Somente enturmações elegíveis na data selecionada. Registros históricos permanecem preservados e não são automaticamente transferidos para outra turma.</p>
 @if($canWrite)<a class="siged-school-btn siged-school-primary" href="{{ url('/module/Avaliacao/diario') }}">Conferir e lançar no diário oficial</a>@endif
 </section>
 @endif

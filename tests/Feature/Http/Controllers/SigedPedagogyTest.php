@@ -39,6 +39,7 @@ test('planejamento valida códigos, salva e impede sobrescrita concorrente; rela
     $page=$this->get('/siged/planejamento?'.$query)->assertOk()->assertViewHas('canPlan',true);
     $payload=$data+['title'=>'Frações','bncc_codes'=>'EF06MA01','objectives'=>'Comparar frações','content'=>'Exercícios','status'=>'planned','revision'=>$page->viewData('revision')];
     $this->post('/siged/planejamento',array_replace($payload,['bncc_codes'=>'invalid']))->assertSessionHasErrors('bncc_codes');
+    $this->post('/siged/planejamento',array_replace($payload,['bncc_codes'=>'EF99MA99']))->assertSessionHasErrors('bncc_codes');
     $this->post('/siged/planejamento',$payload)->assertRedirect();
     $this->assertDatabaseHas('siged_lesson_plans',['class_id'=>$class->getKey(),'title'=>'Frações','bncc_codes'=>'EF06MA01']);
     $this->post('/siged/planejamento',$payload)->assertSessionHasErrors('title');
@@ -55,6 +56,7 @@ test('planejamento valida códigos, salva e impede sobrescrita concorrente; rela
     $this->get('/siged/avaliacoes?'.$query)->assertOk()->assertViewHas('rows',fn ($rows)=>count($rows)===1
         && (float) $rows[0]['note'] === 8.0 && (float) $rows[0]['recovery'] === 8.0 && (float) $rows[0]['average'] === 7.0);
     $this->get('/siged/acompanhamento?'.$query.'&student='.$entry->ref_cod_matricula)->assertOk()->assertViewHas('rows',fn ($rows)=>count($rows)===1);
+    $this->get('/siged/acompanhamento?'.$query.'&student='.$entry->ref_cod_matricula.'&annual=1')->assertOk()->assertViewHas('annualRows',fn ($rows)=>count($rows)===1 && (float) $rows[0]['note']===8.0);
     $this->get('/siged/acompanhamento?'.$query.'&student=2147483647')->assertNotFound();
     $this->travelBack();
 });

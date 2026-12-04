@@ -24,7 +24,7 @@
 <h2>{{ $class->nm_turma }} · {{ $discipline->nome }}</h2>
 <p>{{ $class->school->name }} · {{ implode('/',array_reverse(explode('-',$data['date']))) }} · Etapa {{ $stage?->sequencial ?? 'não configurada' }}</p>
 @if($mode === 'planning')
-<p>Plano de aula {{ $data['lesson'] }}. Os códigos BNCC são informados pelo professor; o sistema verifica apenas o formato, não a adequação curricular.</p>
+<p>Plano de aula {{ $data['lesson'] }}. Os códigos são conferidos em um catálogo nacional versionado (BNCC 2018 e Computação 2022). A adequação à turma e ao currículo municipal continua sob responsabilidade pedagógica.</p>
 @if($plans->isNotEmpty())<div class="siged-school-actions siged-no-print">@foreach($plans as $item)<a class="siged-school-btn" href="{{ route('siged.planning', ['class_id'=>$class->getKey(),'discipline_id'=>$discipline->getKey(),'date'=>$data['date'],'lesson'=>$item->lesson_number]) }}">Aula {{ $item->lesson_number }} · {{ $item->title }}</a>@endforeach</div>@endif
 @if(!$canPlan)<p class="siged-attendance-error">Somente consulta: confira o calendário, o ano letivo e suas permissões.</p>@endif
 <form method="post" action="{{ route('siged.planning.store') }}" class="siged-plan-form">
@@ -33,7 +33,8 @@
 <input type="hidden" name="revision" value="{{ $revision }}">
 <fieldset @disabled(!$canPlan)>
 <label>Título<input name="title" required maxlength="200" value="{{ old('title',$plan->title ?? '') }}"></label>
-<label>Habilidades BNCC (códigos separados por vírgulas)<input name="bncc_codes" maxlength="1000" value="{{ old('bncc_codes',$plan->bncc_codes ?? '') }}" placeholder="EF06MA01"></label>
+<div class="siged-no-print"><label>Localizar código no catálogo<input id="siged-bncc-find" list="siged-bncc-catalog" placeholder="EF06MA01" autocomplete="off"></label><datalist id="siged-bncc-catalog">@foreach($bnccCatalog as $code)<option value="{{ $code }}"></option>@endforeach</datalist><button type="button" class="siged-school-btn" id="siged-bncc-add">Adicionar habilidade</button><small><a href="https://downloadbncc.mec.gov.br/" target="_blank" rel="noopener">Consultar descrição oficial no MEC</a></small></div>
+<label>Habilidades BNCC (códigos separados por vírgulas)<input id="siged-bncc-codes" name="bncc_codes" maxlength="1000" value="{{ old('bncc_codes',$plan->bncc_codes ?? '') }}" placeholder="EF06MA01"></label>
 @foreach(['objectives'=>'Objetivos de aprendizagem','content'=>'Conteúdo','methodology'=>'Metodologia','resources'=>'Recursos','assessment'=>'Avaliação da aprendizagem'] as $field=>$label)
 <label>{{ $label }}<textarea name="{{ $field }}" rows="3" maxlength="{{ $field==='content'?10000:5000 }}" @if(in_array($field,['objectives','content'])) required @endif>{{ old($field,$plan?->{$field} ?? '') }}</textarea></label>
 @endforeach
@@ -53,6 +54,18 @@
 @foreach(['original','note','recovery','exam','average','absences','daily_absences','justified'] as $field)<td>{{ $row[$field] ?? '—' }} @if($field==='absences' && $row['absence_type']===1)<small>geral</small>@endif</td>@endforeach</tr>
 @empty<tr><td colspan="9">Nenhum estudante elegível para a etapa e componente.</td></tr>@endforelse
 </tbody></table></div>
+@endif
+@if($mode === 'report' && !empty($data['student']))
+<div class="siged-no-print siged-school-actions"><a class="siged-school-btn" href="{{ route('siged.report', ['class_id'=>$class->getKey(),'discipline_id'=>$discipline->getKey(),'date'=>$data['date'],'student'=>$data['student'],'annual'=>1]) }}">Boletim anual de consulta</a></div>
+@if(!empty($data['annual']))
+<h2>Boletim anual de consulta · {{ substr($data['date'],0,4) }}</h2>
+<p>{{ $rows[0]['name'] ?? '' }} · Matrícula {{ $data['student'] }} · Situação oficial: {{ $annualStatus }}</p>
+<p>Etapas até a data de referência, componentes permitidos e enturmações ativas. Notas gerais e faltas gerais podem aparecer repetidas como referência; não devem ser somadas. Não é documento oficial de certificação.</p>
+<div class="siged-attendance-reconcile"><table><thead><tr><th>Etapa</th><th>Componente</th><th>Nota</th><th>Recuperação</th><th>Exame</th><th>Média</th><th>Faltas oficiais</th></tr></thead><tbody>
+@forelse($annualRows as $item)<tr><td>{{ $item['stage'] }}</td><td>{{ $item['discipline'] }}</td><td>{{ $item['note'] ?? '—' }} @if($item['general'])<small>geral</small>@endif</td><td>{{ $item['recovery'] ?? '—' }}</td><td>{{ $item['exam'] ?? '—' }}</td><td>{{ $item['average'] ?? '—' }}</td><td>{{ $item['absences'] ?? '—' }} @if($item['absence_type']===1)<small>geral</small>@endif</td></tr>
+@empty<tr><td colspan="7">Nenhum registro elegível para consulta.</td></tr>@endforelse
+</tbody></table></div>
+@endif
 @endif
 <div class="siged-school-actions siged-no-print"><a class="siged-school-btn siged-school-primary" href="{{ url('/module/Avaliacao/diario') }}">Lançar notas, recuperação e faltas no diário</a><a class="siged-school-btn" href="{{ route('siged.attendance',['class_id'=>$class->getKey(),'discipline_id'=>$discipline->getKey(),'date'=>$data['date']]) }}">Conferir chamada diária</a></div>
 @endif

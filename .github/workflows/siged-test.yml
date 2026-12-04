@@ -5,6 +5,7 @@ on:
     paths:
       - 'app/**'
       - 'database/migrations/**'
+      - 'resources/data/siged-bncc-codes.json'
       - 'public/js/siged-attendance.js'
       - 'public/js/siged-pedagogy.js'
       - 'public/css/siged.css'

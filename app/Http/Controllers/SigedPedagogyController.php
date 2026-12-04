@@ -16,6 +16,11 @@ use Illuminate\Validation\ValidationException;
 
 class SigedPedagogyController extends SigedAttendanceController
 {
+    private function bnccCodes(): array
+    {
+        return json_decode(file_get_contents(resource_path('data/siged-bncc-codes.json')), true, 512, JSON_THROW_ON_ERROR)['codes'];
+    }
+
     private function selection(Request $request, bool $write = false): array
     {
         $data = $request->validate([
@@ -24,6 +29,7 @@ class SigedPedagogyController extends SigedAttendanceController
             'discipline_id' => ($write ? 'required' : 'nullable') . '|integer|min:1|max:2147483647',
             'lesson' => ($write ? 'required' : 'nullable') . '|integer|min:1|max:20',
             'student' => 'nullable|integer|min:1|max:2147483647',
+            'annual' => 'nullable|in:1',
         ]);
         $today = now('America/Bahia')->toDateString();
         $data['date'] = $data['date'] ?? $today;
@@ -139,7 +145,7 @@ class SigedPedagogyController extends SigedAttendanceController
                     $plans = DB::table('siged_lesson_plans')->where('class_id',$class->getKey())
                         ->where('discipline_id',$discipline->getKey())->where('lesson_date',$data['date'])->orderBy('lesson_number')->get();
                 } else {
-                    $roster = $this->roster($class,$data['date'],(int) $discipline->getKey());
+                    $roster = $this->roster($class,$data['date'],(int) $discipline->getKey(),true);
                     $rows = $this->evaluationRows($user,$class,$data,$roster);
                     if (!empty($data['student'])) {
                         $rows = array_values(array_filter($rows,fn ($row) => $row['id'] === (int) $data['student']));
@@ -148,8 +154,32 @@ class SigedPedagogyController extends SigedAttendanceController
                 }
             }
         }
+        $annualRows = [];
+        $annualStatus = null;
+        $bnccCatalog = $mode === 'planning' ? $this->bnccCodes() : [];
+        // Boletim anual de consulta: cada etapa e componente tem seu próprio
+        // controle de vínculo. Nunca amplia a seleção autorizada.
+        if ($mode === 'report' && $class && $discipline && !empty($data['student']) && !empty($data['annual'])) {
+            $studentId = (int) $data['student'];
+            $registration = $class->enrollments()->where('ativo',1)->where('ref_cod_matricula',$studentId)->with('registration')->firstOrFail()->registration;
+            $annualStatus = (new RegistrationStatus)->getDescriptiveValues()[(int) $registration->aprovado] ?? 'Não identificada';
+            $allowedNow = $disciplines->pluck('id')->map(fn ($id) => (int) $id)->all();
+            foreach ($class->stages()->orderBy('sequencial')->get() as $period) {
+                $date = min($period->data_fim->toDateString(), $data['date']);
+                if ($date < $period->data_inicio->toDateString()) continue;
+                if (!$this->classes($user,$date)->whereKey($class->getKey())->exists()) continue;
+                foreach ($this->disciplines($user,$class,$date) as $subject) {
+                    if (!in_array((int) $subject->getKey(),$allowedNow,true)) continue;
+                    $query = array_replace($data,['date'=>$date,'discipline_id'=>(int) $subject->getKey()]);
+                    $eligible = $this->roster($class,$date,(int) $subject->getKey(),true)->filter(fn ($entry) => (int) $entry->ref_cod_matricula === $studentId)->values();
+                    foreach ($this->evaluationRows($user,$class,$query,$eligible) as $row) {
+                        $annualRows[] = $row + ['stage'=>(int) $period->sequencial,'discipline'=>$subject->nome];
+                    }
+                }
+            }
+        }
         $menu = Menu::user($user);
-        return response()->view('siged.pedagogy',compact('user','menu','mode','data','today','classes','class','discipline','disciplines','stage','rows','plan','plans','canPlan','revision'))->header('Cache-Control','private, no-store');
+        return response()->view('siged.pedagogy',compact('user','menu','mode','data','today','classes','class','discipline','disciplines','stage','rows','plan','plans','canPlan','revision','annualRows','annualStatus','bnccCatalog'))->header('Cache-Control','private, no-store');
     }
 
     public function savePlan(Request $request)
@@ -168,9 +198,10 @@ class SigedPedagogyController extends SigedAttendanceController
             throw ValidationException::withMessages(['status'=>'Uma aula futura não pode ser marcada como realizada.']);
         }
         $codes = preg_split('/[\s,;]+/',mb_strtoupper(trim($values['bncc_codes'] ?? '')), -1,PREG_SPLIT_NO_EMPTY);
+        $catalog = $this->bnccCodes();
         foreach ($codes as $code) {
-            if (!preg_match('/^(?:EI\d{2}[A-Z]{2}\d{2}|EF\d{2}[A-Z]{2}\d{2}|EM\d{2}[A-Z]{3}\d{3})$/D',$code)) {
-                throw ValidationException::withMessages(['bncc_codes'=>'Informe códigos no formato BNCC, por exemplo EF06MA01. A pertinência curricular deve ser conferida pelo docente.']);
+            if (!in_array($code, $catalog, true)) {
+                throw ValidationException::withMessages(['bncc_codes'=>'Código não localizado na BNCC nacional: '.$code.'. Confira a referência do MEC.']);
             }
         }
         $values['bncc_codes'] = implode(', ',array_unique($codes));

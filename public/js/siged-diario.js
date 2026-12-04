@@ -70,6 +70,30 @@ function enhance(event){
  const notes=button('Ir para notas',()=>jump('.nota-matricula-cc,.nota-geral-etapa'));
  const absences=button('Ir para faltas',()=>jump('.falta-matricula-cc'));
  controls.append(notes,absences);
+ // Sugestão temporária, vinculada ao usuário e ao contexto. Não grava
+ // automaticamente: a confirmação usa o evento original do campo do diário.
+ try{
+   const key='siged-attendance-transfer', stored=JSON.parse(sessionStorage.getItem(key)||'null');
+   const user=document.querySelector('meta[name="siged-user"]')?.content;
+   if(stored && (stored.expires<Date.now()||stored.user!==user)){sessionStorage.removeItem(key)}
+   else if(stored){
+     const context=id=>document.getElementById(id)?.value;
+     const correct=stored.class===context('ref_cod_turma')&&stored.stage===context('etapa')&&stored.discipline===context('ref_cod_componente_curricular');
+     const field=document.getElementById('falta-matricula-'+stored.registration+'-cc-'+stored.discipline);
+     if(correct&&singleComponent&&canChange&&!locked&&field&&table.contains(field)&&shown(field)&&!field.disabled&&!field.readOnly&&String(field.value).trim()===''&&Number.isInteger(stored.total)&&stored.total>=0&&stored.total<=9999){
+       const transfer=button('Conferir sugestão de '+stored.total+' falta(s)',()=>{
+         if(String(field.value).trim()!==''||field.disabled||field.readOnly||!shown(field)||stored.expires<Date.now())return;
+         if(!confirm('Confirme o total da etapa para a matrícula '+stored.registration+'. O diário aplicará suas validações originais. Continuar?'))return;
+         sessionStorage.removeItem(key);transfer.remove();
+         field.value=String(stored.total);field.dispatchEvent(new Event('change',{bubbles:true}));
+       },true);
+       controls.append(transfer);
+     }else{
+       const warning=el('p','','Há uma sugestão pendente. Selecione a turma, etapa e componente originais. Se já houver valor oficial, faça a conferência manual.');
+       header.append(warning);
+     }
+   }
+ }catch{/* Não interfere no diário original. */}
  const search=el('input','siged-school-searchinput');search.type='search';search.placeholder='Buscar estudante nesta planilha';search.setAttribute('aria-label','Buscar estudante na planilha');
  const filter=el('select','siged-school-searchinput');filter.setAttribute('aria-label','Filtrar lançamentos');
  [['all','Todos os registros'],['notes','Notas sem preenchimento'],['absences','Faltas sem preenchimento']].forEach(([value,label])=>{const opt=el('option','',label);opt.value=value;filter.append(opt)});

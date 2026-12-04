@@ -75,7 +75,7 @@ class SigedAttendanceController extends Controller
             ->whereDate('data_fim', '>=', $date)->orderBy('sequencial')->first();
     }
 
-    protected function roster(LegacySchoolClass $class, string $date, int $discipline)
+    protected function roster(LegacySchoolClass $class, string $date, int $discipline, bool $readOnly = false)
     {
         $stage = $this->stageForDate($class, $date);
         if (!$stage) {
@@ -85,8 +85,9 @@ class SigedAttendanceController extends Controller
         // O mesmo resolvedor do diário verifica série, turma, dependência e dispensa
         // da etapa. Mantém separadas matrículas regulares e de dependência.
         return $class->enrollments()->where('ativo', 1)->whereDate('data_enturmacao', '<=', $date)
-            ->whereHas('registration', function ($q) use ($class, $date) {
-                $q->where('ativo', 1)->where('ano', $class->ano)->where('aprovado', RegistrationStatus::ONGOING)
+            ->whereHas('registration', function ($q) use ($class, $date, $readOnly) {
+                $q->where('ativo', 1)->where('ano', $class->ano)
+                    ->whereIn('aprovado', $readOnly ? [RegistrationStatus::ONGOING, RegistrationStatus::APPROVED, RegistrationStatus::REPROVED, RegistrationStatus::IN_EXAM, RegistrationStatus::APPROVED_PAST_EXAM, RegistrationStatus::APPROVED_WITHOUT_EXAM, RegistrationStatus::APPROVED_WITH_DEPENDENCY, RegistrationStatus::APPROVED_BY_BOARD, RegistrationStatus::REPROVED_BY_ABSENCE] : [RegistrationStatus::ONGOING])
                     ->where('ref_ref_cod_escola', $class->school_id)
                     ->where(fn ($q) => $q->whereNull('data_matricula')->orWhereDate('data_matricula', '<=', $date))
                     ->whereHas('student', fn ($q) => $q->where('ativo', 1));
@@ -111,6 +112,7 @@ class SigedAttendanceController extends Controller
         }
         $from = $stage->data_inicio->toDateString();
         $to = min($stage->data_fim->toDateString(), now('America/Bahia')->toDateString());
+        if (!empty($data['annual'])) $to = min($to, $data['date']);
         $totals = DB::table('siged_daily_attendance')
             ->where('class_id', $class->getKey())->where('discipline_id', $data['discipline_id'])
             ->whereBetween('lesson_date', [$from, $to])
