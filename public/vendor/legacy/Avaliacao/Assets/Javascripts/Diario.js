@@ -1227,6 +1227,11 @@ function handleSearch($resultTable, dataResponse) {
     $situacaoField.prop('disabled', dataResponse.matriculas[0].bloquear_troca_de_situacao);
   }
 
+  // SIGED: sinaliza a planilha pronta após as validações e bloqueios originais.
+  $resultTable.attr('data-siged-diario', 'ready');
+  document.dispatchEvent(new CustomEvent('siged:diario-ready', {
+    detail: { table: $resultTable[0], canChange: Boolean(dataResponse.can_change), locked: Boolean(dataResponse.locked), singleComponent: componenteCurricularSelected }
+  }));
 }
 
 function _notaField(matriculaId, componenteCurricularId, klass, id, value, areaConhecimentoId, maxLength, tipoNota, regra) {

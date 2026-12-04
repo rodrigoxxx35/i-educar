@@ -59,5 +59,6 @@
 @stack('end')
 <script src="{{ Asset::get('js/siged-navigation.js') }}" defer></script>
 <script src="{{ Asset::get('js/siged-school.js') }}" defer></script>
+<script src="{{ Asset::get('js/siged-diario.js') }}" defer></script>
 </body>
 </html>

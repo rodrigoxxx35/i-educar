@@ -4,6 +4,9 @@ on:
     branches: [siged-bonito]
     paths:
       - 'app/**'
+      - 'public/js/siged-diario.js'
+      - 'public/vendor/legacy/Avaliacao/**'
+      - 'resources/views/layout/**'
       - 'resources/views/siged/**'
       - 'routes/**'
       - 'tests/Feature/Http/Controllers/Siged*'
@@ -64,4 +67,4 @@ jobs:
           php artisan migrate --force
           php artisan legacy:create:tests
       - name: Verify SIGED routes, authentication and permissions
-        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php
+        run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php
