@@ -45,6 +45,7 @@ test('censo impede consultar escola fora do vínculo inclusive na rota nativa',f
     $year=now('America/Bahia')->year;
     $this->actingAs($user)->get('/siged/educacenso')->assertOk()->assertViewHas('schools',fn ($schools)=>$schools->modelKeys()===[$allowed->getKey()]);
     $this->get('/siged/educacenso?year='.$year.'&school='.$denied->getKey())->assertNotFound();
+    $this->get('/siged/educacenso?year='.$year.'&school='.$denied->getKey().'&format=csv')->assertNotFound();
     $this->get('/educacenso/consulta?year='.$year.'&record=20&ref_cod_escola='.$denied->getKey())->assertNotFound();
 });
 
@@ -54,6 +55,9 @@ test('admin consulta os quatro registros nativos no painel de conferência',func
     LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
     $this->actingAs($user)->get('/siged/educacenso?school='.$school->getKey().'&year='.now('America/Bahia')->year)
         ->assertOk()->assertViewHas('records',fn ($rows)=>count($rows)===4 && array_column($rows,0)===['20','40','50','60'])->assertViewHas('audit',fn ($rows)=>count($rows)===2);
+    $csv=$this->get('/siged/educacenso?school='.$school->getKey().'&year='.now('America/Bahia')->year.'&format=csv')->assertOk();
+    expect($csv->streamedContent())->toContain('Registro 20')->toContain('Vínculos');
+
 });
 
 test('relatório discrimina situações de matrícula sem dupla contagem e exporta as categorias',function(){
