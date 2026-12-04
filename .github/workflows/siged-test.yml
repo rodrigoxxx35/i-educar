@@ -6,6 +6,7 @@ on:
       - 'app/**'
       - 'database/migrations/**'
       - 'resources/data/siged-bncc-codes.json'
+      - 'resources/data/siged-bonito-escolas.json'
       - 'public/js/siged-attendance.js'
       - 'public/js/siged-pedagogy.js'
       - 'public/css/siged.css'
@@ -66,6 +67,7 @@ jobs:
           composer audit --no-interaction
       - name: Syntax checks and Blade compilation
         run: |
+          php -l app/Console/Commands/SigedDemoBonito.php
           php -l app/Http/Controllers/SigedCertificateController.php
           php -l app/Http/Controllers/SigedDocumentController.php
           php -l database/migrations/table/2026_12_04_210000_create_siged_document_protocols.php
@@ -79,3 +81,12 @@ jobs:
           php artisan legacy:create:tests
       - name: Verify SIGED routes, authentication and permissions
         run: vendor/bin/pest tests/Feature/Http/Controllers/SigedDashboardControllerTest.php tests/Feature/Http/Controllers/SigedSchoolControllerTest.php tests/Feature/Http/Controllers/SigedDiarioTest.php tests/Feature/Http/Controllers/SigedAttendanceTest.php tests/Feature/Http/Controllers/SigedPedagogyTest.php tests/Feature/Http/Controllers/SigedOfficeTest.php tests/Request/Module/AvaliacaoNotaControllerTest.php tests/Request/Module/AvaliacaoFaltaControllerTest.php
+
+      - name: Verify actual demonstration load and idempotence
+        run: |
+          php artisan db:seed --force
+          php artisan siged:demo-bonito --confirm-demo
+          php artisan siged:demo-bonito --confirm-demo
+          psql -h localhost -U postgres -d testing -v ON_ERROR_STOP=1 -c "SELECT summary FROM public.siged_demo_loads;"
+        env:
+          PGPASSWORD: postgres
