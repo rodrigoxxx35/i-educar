@@ -113,7 +113,7 @@ class SigedDemoBonito extends Command
                         'situacao_funcionamento'=>\iEducar\Modules\Educacenso\Model\SituacaoFuncionamento::EM_ATIVIDADE,
                         'dependencia_administrativa'=>\iEducar\Modules\Educacenso\Model\DependenciaAdministrativaEscola::MUNICIPAL,
                         'zona_localizacao'=>$row['zona']])->getKey();
-                    DB::table('modules.educacenso_cod_escola')->insert(['cod_escola'=>$school,'cod_escola_inep'=>$code]);
+                    \App\Models\SchoolInep::forceCreate(['cod_escola'=>$school,'cod_escola_inep'=>$code]);
                 } else {
                     if (!DB::table('pmieducar.escola')->where('cod_escola',$school)->where('ref_cod_instituicao',$inst)->where('ativo',1)->exists())
                         throw new \RuntimeException('Código INEP vinculado a escola fora da instituição ativa.');
@@ -122,7 +122,7 @@ class SigedDemoBonito extends Command
                 $summary['schools']++;
                 $calendar=DB::table('pmieducar.escola_ano_letivo')->where('ref_cod_escola',$school)->where('ano',$year)->value('id');
                 if (!$calendar) {
-                    $calendar=$this->insert('pmieducar.escola_ano_letivo','id',['ref_cod_escola'=>$school,'ano'=>$year,'ref_usuario_cad'=>$uid,'andamento'=>1,'ativo'=>1]);
+                    $calendar=\App\Models\LegacySchoolAcademicYear::forceCreate(['ref_cod_escola'=>$school,'ano'=>$year,'ref_usuario_cad'=>$uid,'andamento'=>1,'ativo'=>1])->getKey();
                     foreach($dates as $i=>[$from,$to,$days]) DB::table('pmieducar.ano_letivo_modulo')->insert(['escola_ano_letivo_id'=>$calendar,'ref_ano'=>$year,'ref_ref_cod_escola'=>$school,'sequencial'=>$i+1,'ref_cod_modulo'=>$module,'data_inicio'=>$from,'data_fim'=>$to,'dias_letivos'=>$days]);
                 }
                 $type=$row['simulacao']; $sets=$type==='infantil'?[[ $type,2]]:[[$type,1],[$type,6]];
@@ -130,9 +130,9 @@ class SigedDemoBonito extends Command
                 foreach($sets as [$t,$g]){
                     ['course'=>$course,'grade'=>$grade,'disciplines'=>$disciplines,'a'=>$age,'label'=>$label]=$curricula[$t][$g];
                     if (!DB::table('pmieducar.escola_curso')->where('ref_cod_escola',$school)->where('ref_cod_curso',$course)->exists())
-                        DB::table('pmieducar.escola_curso')->insert($common+['ref_cod_escola'=>$school,'ref_cod_curso'=>$course,'anos_letivos'=>$years]);
+                        \App\Models\LegacySchoolCourse::forceCreate($common+['ref_cod_escola'=>$school,'ref_cod_curso'=>$course,'anos_letivos'=>$years]);
                     DB::table('pmieducar.escola_serie')->insert($common+['ref_cod_escola'=>$school,'ref_cod_serie'=>$grade,'anos_letivos'=>$years]);
-                    foreach($disciplines as $disc) DB::table('pmieducar.escola_serie_disciplina')->insert(['ref_ref_cod_escola'=>$school,'ref_ref_cod_serie'=>$grade,'ref_cod_disciplina'=>$disc,'ativo'=>1,'anos_letivos'=>$years]);
+                    foreach($disciplines as $disc) \App\Models\LegacySchoolGradeDiscipline::forceCreate(['ref_ref_cod_escola'=>$school,'ref_ref_cod_serie'=>$grade,'ref_cod_disciplina'=>$disc,'ativo'=>1,'anos_letivos'=>$years]);
                     $class=LegacySchoolClass::forceCreate($common+['ref_ref_cod_escola'=>$school,'ref_ref_cod_serie'=>$grade,'ref_cod_curso'=>$course,'ref_cod_instituicao'=>$inst,
                         'nm_turma'=>'DEMO '.$label.' A','sgl_turma'=>'D'.$g.'A','max_aluno'=>30,'turma_turno_id'=>$period,'ref_cod_turma_tipo'=>$classType,'dias_semana'=>[2,3,4,5,6],
                         'multiseriada'=>false,'ano'=>$year,'visivel'=>true,'hora_inicial'=>'07:30','hora_final'=>'11:30','nao_informar_educacenso'=>true])->getKey();
@@ -148,7 +148,7 @@ class SigedDemoBonito extends Command
                         $reg=LegacyRegistration::forceCreate($common+['ref_cod_aluno'=>$student,'ref_ref_cod_serie'=>$grade,'ref_ref_cod_escola'=>$school,
                             'ref_cod_curso'=>$course,'ano'=>$year,'aprovado'=>\App_Model_MatriculaSituacao::EM_ANDAMENTO,'ultima_matricula'=>1,'dependencia'=>false,'data_matricula'=>$dates[0][0],
                             'observacao'=>'CADASTRO FICTÍCIO - ambiente de demonstração'])->getKey();
-                        DB::table('pmieducar.matricula_turma')->insert(['ref_cod_matricula'=>$reg,'ref_cod_turma'=>$class,'sequencial'=>1,'ref_usuario_cad'=>$uid,
+                        \App\Models\LegacyEnrollment::forceCreate(['ref_cod_matricula'=>$reg,'ref_cod_turma'=>$class,'sequencial'=>1,'ref_usuario_cad'=>$uid,
                             'turno_id'=>$period,'data_enturmacao'=>$dates[0][0],'ativo'=>1]);
                         $summary['students']++;$summary['registrations']++;
                     }
