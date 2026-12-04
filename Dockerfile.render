@@ -3,7 +3,7 @@
 FROM node:24-bookworm-slim AS assets
 WORKDIR /app
 COPY package.json yarn.lock ./
-RUN npm install -g yarn@1.22.22 && yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile
 COPY . .
 RUN yarn build
 
@@ -15,7 +15,7 @@ RUN apk add --no-cache nginx git unzip libpng-dev libzip-dev postgresql-dev post
     && docker-php-ext-install -j2 bcmath gd pcntl pdo_pgsql pgsql sockets zip ftp
 WORKDIR /var/www/ieducar
 COPY . .
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader && composer plug-and-play \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /run/nginx \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=assets /app/public/build ./public/build
