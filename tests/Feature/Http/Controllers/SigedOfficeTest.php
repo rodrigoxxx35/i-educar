@@ -142,3 +142,15 @@ test('extrato do histórico usa exclusivamente registros da unidade autorizada',
     \Database\Factories\LegacySchoolHistoryFactory::new()->create($attrs+['ref_cod_escola'=>$b->getKey(),'nm_serie'=>'ETAPA RESTRITA','sequencial'=>2]);
     $this->actingAs($user)->get('/siged/documentos/modelos/historico/'.$r->getKey())->assertOk()->assertSee('ETAPA AUTORIZADA')->assertDontSee('ETAPA RESTRITA');
 });
+
+
+test('formulário de login autentica administrador com senha contendo arroba',function(){
+    $secret='Fixture@2026-Only';
+    $user=LegacyUserFactory::new()->admin()->create();
+    LegacyGeneralConfigurationFactory::new()->create(['ref_cod_instituicao'=>$user->ref_cod_instituicao,'active_on_ieducar'=>true]);
+    \Illuminate\Support\Facades\DB::table('portal.funcionario')->where('ref_cod_pessoa_fj',$user->getKey())
+        ->update(['matricula'=>'siged-admin-fixture','senha'=>\Illuminate\Support\Facades\Hash::make($secret),'ativo'=>1,'data_troca_senha'=>now()]);
+    $this->post('/login',['login'=>'siged-admin-fixture','password'=>$secret])->assertRedirect('/');
+    $this->assertAuthenticated();
+    expect((int)\Illuminate\Support\Facades\Auth::id())->toBe((int)$user->getKey());
+});
