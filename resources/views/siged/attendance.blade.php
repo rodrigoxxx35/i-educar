@@ -4,7 +4,7 @@
 @section('content')
 <div class="siged-dash-title"><div><p class="siged-eyebrow">Gestão pedagógica</p><h1>Frequência diária</h1><p>Registre presença, ausência ou ausência justificada por aula.</p></div></div>
 <section class="siged-panel">
-<p>Registro auxiliar de chamada. Não altera o total de faltas do boletim. Disponível para turmas regulares do ano corrente e componentes autorizados.</p>
+<p>Registro auxiliar de chamada. Não altera o total de faltas do boletim. Disponível para turmas do ano corrente, inclusive multisseriadas, e matrículas de dependência quando o componente estiver vinculado à matrícula e à etapa.</p>
 @if(session('attendance_saved'))<p role="status" class="siged-attendance-success">{{ session('attendance_saved') }}</p>@endif
 @foreach($errors->all() as $error)<p role="alert" class="siged-attendance-error">{{ $error }}</p>@endforeach
 <form method="get" action="{{ route('siged.attendance') }}" class="siged-attendance-filter">
@@ -42,7 +42,7 @@
 @php($saved = $records->get($entry->getKey())?->status)
 @php($chosen = old('attendance.'.$entry->getKey(), $saved))
 <fieldset class="siged-attendance-student" @disabled(!$canWrite)>
-<legend>{{ $entry->registration->student->person?->nome ?? 'Estudante' }}</legend>
+<legend>{{ $entry->registration->student->person?->nome ?? 'Estudante' }} @if($entry->registration->dependencia)<small>· Dependência</small>@endif</legend>
 <div class="siged-attendance-options">
 @foreach(['present' => 'Presente','absent' => 'Ausente','justified' => 'Justificada'] as $value => $label)
 <label class="siged-attendance-option"><input type="radio" name="attendance[{{ $entry->getKey() }}]" value="{{ $value }}" @checked($chosen === $value) @if($canWrite) required @endif><span>{{ $label }}</span></label>
@@ -53,8 +53,24 @@
 </div>
 @if($canWrite)<button type="submit" class="siged-school-btn siged-school-primary" id="siged-save-attendance">Salvar chamada</button>@endif
 </form>
-@else<p>Nenhuma enturmação regular ativa e elegível para a data selecionada.</p>@endif
+@else<p>Nenhuma enturmação ativa e elegível para a data selecionada.</p>@endif
 @if($records->keys()->diff($roster->pluck('id'))->isNotEmpty())<p>Existem registros históricos de alunos que não fazem mais parte da lista ativa. Esses registros foram preservados.</p>@endif
+</section>
+@endif
+@if(!empty($reconciliation))
+<section class="siged-panel">
+<h2>Consolidação para conferência · Etapa {{ $reconciliation['stage'] }}</h2>
+<p>Totais das chamadas registradas neste componente e turma durante a etapa, até hoje. Ausências justificadas são apresentadas separadamente: a justificativa não equivale automaticamente a presença ou abono.</p>
+<p>Compare com os valores oficiais antes de lançar. Não some automaticamente o total da chamada ao boletim: os lançamentos anteriores podem incluir as mesmas aulas. Para frequência geral, confira todos os componentes e dias letivos conforme a regra da rede.</p>
+<div class="siged-attendance-reconcile">
+<table><thead><tr><th>Estudante</th><th>Aulas registradas</th><th>Presenças</th><th>Ausências</th><th>Justificadas</th><th>Faltas oficiais da etapa</th><th>Regra</th></tr></thead><tbody>
+@foreach($reconciliation['rows'] as $row)
+<tr><td>{{ $row['name'] }}</td><td>{{ $row['recorded'] }}</td><td>{{ $row['present'] }}</td><td>{{ $row['absent'] }}</td><td>{{ $row['justified'] }}</td><td>{{ $row['official'] ?? 'Sem total confirmado' }}</td><td>{{ $row['type'] === 2 ? 'Por componente' : ($row['type'] === 1 ? 'Geral' : 'Não identificada') }}</td></tr>
+@endforeach
+</tbody></table>
+</div>
+<p>Somente enturmações elegíveis na data selecionada. Registros históricos permanecem preservados e não são automaticamente transferidos para outra turma.</p>
+@if($canWrite)<a class="siged-school-btn siged-school-primary" href="{{ url('/module/Avaliacao/diario') }}">Conferir e lançar no diário oficial</a>@endif
 </section>
 @endif
 @endsection
