@@ -32,6 +32,12 @@ Route::post('/siged/planejamento', [\App\Http\Controllers\SigedPedagogyControlle
 Route::get('/siged/documentos', [\App\Http\Controllers\SigedOfficeController::class, 'index'])->name('siged.office');
 Route::get('/siged/documentos/matricula', [\App\Http\Controllers\SigedDocumentController::class, 'index'])->name('siged.documents.enrollment');
 Route::get('/siged/documentos/matricula/{registration}', [\App\Http\Controllers\SigedDocumentController::class, 'show'])->whereNumber('registration')->name('siged.documents.enrollment.show');
+Route::get('/siged/documentos/protocolo', [\App\Http\Controllers\SigedCertificateController::class, 'lookup'])->name('siged.certificates.lookup');
+Route::get('/siged/documentos/protocolo/{code}', [\App\Http\Controllers\SigedCertificateController::class, 'verify'])->whereUuid('code')->name('siged.certificates.verify');
+Route::post('/siged/documentos/protocolo/{code}/cancelar', [\App\Http\Controllers\SigedCertificateController::class, 'revoke'])->whereUuid('code')->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,'throttle:20,1'])->name('siged.certificates.revoke');
+Route::get('/siged/documentos/modelos/{type}', [\App\Http\Controllers\SigedCertificateController::class, 'index'])->name('siged.certificates.index');
+Route::get('/siged/documentos/modelos/{type}/{registration}', [\App\Http\Controllers\SigedCertificateController::class, 'preview'])->whereNumber('registration')->name('siged.certificates.preview');
+Route::post('/siged/documentos/modelos/{type}/{registration}', [\App\Http\Controllers\SigedCertificateController::class, 'issue'])->whereNumber('registration')->middleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,'throttle:20,1'])->name('siged.certificates.issue');
 Route::get('/siged/relatorios', [\App\Http\Controllers\SigedOfficeController::class, 'reports'])->name('siged.office.reports');
 Route::get('/siged/educacenso', [\App\Http\Controllers\SigedOfficeController::class, 'census'])->name('siged.office.census');
 
