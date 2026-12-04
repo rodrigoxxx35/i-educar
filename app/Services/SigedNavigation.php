@@ -45,7 +45,7 @@ class SigedNavigation
             $add('Gestão pedagógica',$label,route($route,[],false),$user->can('view',642));
         }
         $native('Gestão pedagógica','Diário de classe','/module/Avaliacao/diario',642);
-        $office=SigedDocumentController::allowed($user)||$user->can('view',642)||$user->can('view',999613)||(!$user->isLibrary() && $user->can('view',847))||SigedOfficeController::canReports($user);
+        $office=($user->can('view',578) && isset($seen['/intranet/educar_aluno_lst.php']))||SigedDocumentController::allowed($user)||$user->can('view',642)||$user->can('view',999613)||(!$user->isLibrary() && $user->can('view',847))||SigedOfficeController::canReports($user);
         $add('Secretaria escolar','Documentos escolares',route('siged.office',[],false),$office);
         $add('Secretaria escolar','Arquivo de protocolos',route('siged.certificates.lookup',[],false),SigedDocumentController::allowed($user));
         $add('Secretaria escolar','Relatórios da rede',route('siged.office.reports',[],false),SigedOfficeController::canReports($user));
