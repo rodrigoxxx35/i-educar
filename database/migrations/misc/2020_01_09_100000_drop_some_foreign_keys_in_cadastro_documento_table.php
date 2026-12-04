@@ -1,7 +1,6 @@
 <?php
 
 use App\Support\Database\DropForeignKey;
-use App\Support\Database\EnableDisableForeignKeys;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -9,12 +8,11 @@ use Illuminate\Support\Facades\Schema;
 class DropSomeForeignKeysInCadastroDocumentoTable extends Migration
 {
     use DropForeignKey;
-    use EnableDisableForeignKeys;
 
     /**
      * @var bool
      */
-    public $withinTransaction = false;
+    public $withinTransaction = true;
 
     /**
      * Run the migrations.
@@ -23,7 +21,8 @@ class DropSomeForeignKeysInCadastroDocumentoTable extends Migration
      */
     public function up()
     {
-        $this->disableForeignKeys('cadastro.documento');
+        // PostgreSQL gerenciado não permite desativar gatilhos internos.
+        // A substituição das constraints é transacional e dispensa essa operação.
         $this->dropForeignKeysIn('documento');
 
         Schema::table('cadastro.documento', function (Blueprint $table) {
@@ -53,6 +52,5 @@ class DropSomeForeignKeysInCadastroDocumentoTable extends Migration
                 ->onDelete('restrict');
         });
 
-        $this->enableForeignKeys('cadastro.documento');
     }
 }
