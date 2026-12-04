@@ -3,7 +3,7 @@
 <style>
 @page{size:A4 portrait;margin:22mm}*{box-sizing:border-box}body{margin:0;background:#eee;color:#111;font:16px/1.7 Georgia,serif}main{max-width:210mm;margin:20px auto;background:#fff;padding:22mm}header{text-align:center;border-bottom:1px solid #555;padding-bottom:16px}h1{font-size:24px;text-align:center;margin:40px 0}p{margin:18px 0}footer{text-align:center;margin-top:80px}.toolbar{font:14px system-ui;padding:12px;text-align:center}.warning{border:1px solid #888;padding:12px;font:14px system-ui}.signature{border-top:1px solid #222;max-width:300px;margin:auto;padding-top:8px}@media(max-width:600px){main{padding:20px}}@media print{body{background:white}main{padding:0;margin:0;max-width:none}.toolbar{display:none}}
 </style><script src="{{ Asset::get('js/siged-pedagogy.js') }}" defer></script></head>
-<body><div class="toolbar"><a href="{{ route('siged.documents.enrollment',['school'=>$record->ref_ref_cod_escola]) }}">Voltar</a> · <button type="button" id="siged-print">Imprimir / salvar PDF</button></div>
+<body><div class="toolbar"><a href="{{ route('siged.documents.enrollment',['school'=>$record->ref_ref_cod_escola]) }}">Voltar</a> · <a href="{{ route('siged.certificates.preview',['type'=>'matricula','registration'=>$record->getKey()]) }}">Conferir e protocolar</a> · <button type="button" id="siged-print">Imprimir / salvar PDF</button></div>
 <main><header><strong>{{ $record->school->name }}</strong><div>Secretaria escolar</div></header>
 <h1>DECLARAÇÃO DE MATRÍCULA</h1>
 <div class="warning">MINUTA — sujeita à conferência e assinatura da autoridade escolar. Sem validação eletrônica.</div>
