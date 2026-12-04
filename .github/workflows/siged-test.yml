@@ -24,7 +24,7 @@ jobs:
           POSTGRES_DB: testing
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd 'pg_isready -U postgres -d testing' --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       APP_ENV: testing
       APP_URL: http://localhost
@@ -39,6 +39,7 @@ jobs:
       QUEUE_CONNECTION: sync
       SESSION_DRIVER: array
       LEGACY_SEED_DATA: false
+      TELESCOPE_ENABLED: 'false'
       COMPOSER_ALLOW_SUPERUSER: 1
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +58,8 @@ jobs:
           composer audit --no-interaction
       - name: Prepare disposable test database
         run: |
-          php artisan key:generate
+          test -f .env || cp .env.example .env
+          php artisan key:generate --force
           php artisan storage:link
           php artisan migrate --force
           php artisan legacy:create:tests
